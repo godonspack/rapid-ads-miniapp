@@ -79,6 +79,39 @@ body{
   color:var(--text);border-radius:12px;padding:13px;margin-top:12px;font-weight:bold;cursor:pointer
 }
 .email-description{color:var(--muted);font-size:12px;line-height:1.6;margin:10px 0 15px}
+  .referral-box{
+  background:rgba(33,230,161,.07);
+  border:1px solid rgba(33,230,161,.20);
+  border-radius:14px;
+  padding:15px;
+  margin:15px 0;
+}
+
+.referral-box h3{
+  font-size:14px;
+  margin:0 0 8px;
+  color:var(--green);
+}
+
+.referral-box p{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin:0 0 12px;
+}
+
+.referral-button{
+  display:block;
+  width:100%;
+  padding:13px;
+  border-radius:11px;
+  background:linear-gradient(135deg,#21e6a1,#0ebc91);
+  color:#04140f;
+  text-decoration:none;
+  text-align:center;
+  font-size:13px;
+  font-weight:800;
+}
 .email-input{
   width:100%;padding:14px;border-radius:11px;border:1px solid var(--border);
   background:var(--card2);color:var(--text);font-size:15px;outline:none
@@ -275,6 +308,23 @@ main[hidden]{display:none!important}
       Enter the email address associated with your FaucetPay account.
       You will be asked to enter it again when you reopen Rapid Ads.
     </p>
+
+    <div class="referral-box">
+  <h3>Don't have a FaucetPay account yet?</h3>
+
+  <p>
+    Create your free FaucetPay account using the link below.
+  </p>
+
+  <a
+    class="referral-button"
+    href="https://faucetpay.io/r/4997145"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    🟢 CREATE A FAUCETPAY ACCOUNT
+  </a>
+    </div>
 
     <form id="faucetpayForm">
       <input class="email-input" id="faucetpayEmail" type="email"
