@@ -443,13 +443,6 @@ const CHANNEL_URL = "https://t.me/rapidads_channel";
 
 const MAX_HISTORY_ITEMS = 10;
 
-  /* TELEMONIX REVENUE-ONLY CONFIGURATION */
-const TELEMONIX_APP_CODE = "APP-7727419E";
-const TELEMONIX_BLOCK_ID = "1121869712";
-
-let telemonixAds = null;
-let telemonixBusy = false;
-
   /* LITEBITS CONFIGURATION */
 const LITEBITS_API_KEY = "lba_dec4f3dd02423046ccbe86ca7699c581";
 
@@ -509,32 +502,6 @@ function initializeLiteBits() {
 
   } catch (error) {
     console.error("LiteBits initialization error:", error);
-    return false;
-  }
-}
-
-  /* INITIALIZE TELEMONIX REVENUE ADS */
-function initializeTelemonix() {
-  if (telemonixAds) return true;
-
-  if (
-    typeof window.TelemonixAds === "undefined" ||
-    typeof window.TelemonixAds.init !== "function"
-  ) {
-    console.warn("TELEMONIX SDK is not ready.");
-    return false;
-  }
-
-  try {
-    telemonixAds = window.TelemonixAds.init({
-      appCode: TELEMONIX_APP_CODE,
-      blockId: TELEMONIX_BLOCK_ID
-    });
-
-    return !!telemonixAds;
-
-  } catch (error) {
-    console.error("TELEMONIX initialization error:", error);
     return false;
   }
 }
@@ -614,8 +581,6 @@ const registrationScreen = document.getElementById("registrationScreen");
 const earnScreen = document.getElementById("earnScreen");
 
 let monetagBusy = false;
-let telegaAdsController = null;
-let telegaAdBusy = false;
 let popupBusy = false;
 let emailRegisteredThisSession = false;
 let historyRequestInProgress = false;
