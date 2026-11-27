@@ -229,10 +229,111 @@ main[hidden]{display:none!important}
   .network-details{flex-wrap:wrap}
   .network-details .detail{min-width:28%}
 }
+  /* EXTERNAL BROWSER LANDING SCREEN */
+#telegramLanding {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999999;
+  background:
+    radial-gradient(circle at top right,#142d35 0,transparent 40%),
+    #080d16;
+  color: #f3f7ff;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  text-align: center;
+}
+
+#telegramLanding.active {
+  display: flex;
+}
+
+.telegram-landing-card {
+  width: 100%;
+  max-width: 390px;
+  background: #111a28;
+  border: 1px solid rgba(33,230,161,.2);
+  border-radius: 23px;
+  padding: 30px 22px;
+}
+
+.telegram-landing-logo {
+  width: 65px;
+  height: 65px;
+  border-radius: 19px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg,#21e6a1,#078f78);
+  color: #06130f;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.telegram-landing-card h1 {
+  font-size: 25px;
+  margin: 0 0 12px;
+}
+
+.telegram-landing-card p {
+  color: #8c9bb0;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+
+.telegram-open-button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#21e6a1,#0ebc91);
+  color: #04140f;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.telegram-landing-note {
+  color: #78889d;
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 17px;
+  }
 </style>
 </head>
 
 <body>
+  <div id="telegramLanding">
+  <div class="telegram-landing-card">
+
+    <div class="telegram-landing-logo">R</div>
+
+    <h1>RAPID ADS 🚀</h1>
+
+    <p>
+      Welcome to Rapid Ads! Open our Telegram Mini App
+      to watch eligible advertisements and claim your
+      verified FaucetPay rewards.
+    </p>
+
+    <a
+      class="telegram-open-button"
+      href="https://t.me/rapidads_bot?startapp"
+      id="openRapidAdsTelegram"
+    >
+      ✈️ OPEN RAPID ADS IN TELEGRAM
+    </a>
+
+    <div class="telegram-landing-note">
+      Rapid Ads works inside Telegram. Tap the button above
+      to continue.
+    </div>
+
+  </div>
+  </div>
 <div class="container">
 <header class="header">
   <div class="brand">
@@ -475,9 +576,42 @@ main[hidden]{display:none!important}
 /* TELEGRAM */
 const tg = window.Telegram && window.Telegram.WebApp;
 
-if (tg) {
+const TELEGRAM_APP_URL =
+  "https://t.me/rapidads_bot?startapp";
+
+const insideTelegram =
+  !!(tg && typeof tg.initData === "string" && tg.initData.length > 0);
+
+if (insideTelegram) {
   tg.ready();
   tg.expand();
+} else {
+  // Hide the actual earning app outside Telegram.
+  document.querySelector(".container").style.display = "none";
+
+  const landing = document.getElementById("telegramLanding");
+  landing.classList.add("active");
+
+  // Automatically attempt to open Telegram once per browser tab.
+  let redirectAttempted = false;
+
+  try {
+    redirectAttempted =
+      sessionStorage.getItem("rapidAdsTelegramRedirectAttempted") === "1";
+
+    if (!redirectAttempted) {
+      sessionStorage.setItem(
+        "rapidAdsTelegramRedirectAttempted",
+        "1"
+      );
+
+      setTimeout(function() {
+        window.location.href = TELEGRAM_APP_URL;
+      }, 1000);
+    }
+  } catch (error) {
+    console.log("Telegram redirect storage unavailable.");
+  }
 }
 
 /* API ENDPOINTS */
