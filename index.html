@@ -552,46 +552,6 @@ function initializeTelemonix() {
   }
 }
 
-/* SHOW TELEMONIX REVENUE AD AFTER PAID POPUP */
-async function showTelemonixRevenueAd() {
-  if (telemonixBusy) return;
-
-  telemonixBusy = true;
-
-  const status = document.getElementById("popupStatus");
-
-  status.textContent =
-    "Your Monetag Popup reward is confirmed. Loading an additional TELEMONIX advertisement...";
-
-  try {
-    if (!initializeTelemonix()) {
-      throw new Error("TELEMONIX SDK is not ready.");
-    }
-
-    const result = await telemonixAds.show();
-
-    if (result?.noAds === true) {
-      status.textContent =
-        "Your Monetag reward is safe. No additional TELEMONIX advertisement is available right now.";
-      return;
-    }
-
-    status.textContent =
-      "Additional TELEMONIX advertisement finished. No extra user reward is issued.";
-
-    console.log("TELEMONIX revenue ad result:", result);
-
-  } catch (error) {
-    console.warn("TELEMONIX revenue ad error:", error);
-
-    status.textContent =
-      "Your Monetag reward is unaffected. TELEMONIX is temporarily unavailable.";
-
-  } finally {
-    telemonixBusy = false;
-  }
-}
-
 /* LITEBITS WATCH BUTTON — STANDALONE */
 litebitsButton.addEventListener("click", async function() {
   if (litebitsBusy) return;
@@ -739,39 +699,6 @@ function showToast(message) {
   showToast.timer = setTimeout(() => {
     toast.style.display = "none";
   }, 4000);
-}
-
-
-/* TELEGA.IO REVENUE-ONLY ADS — AUTO-TRIGGERED AFTER A PAID INTERSTITIAL CLAIM */
-async function showTelegaAd() {
-  const status = document.getElementById("telegaStatus");
-
-  if (telegaAdBusy) return;
-  telegaAdBusy = true;
-  status.textContent = "Your Monetag reward is confirmed. Checking for a Telega.io sponsored advertisement...";
-
-  try {
-    if (!window.TelegaIn?.AdsController?.create_miniapp) {
-      throw new Error("Telega.io ad service is not ready.");
-    }
-
-    if (!telegaAdsController) {
-      telegaAdsController = window.TelegaIn.AdsController.create_miniapp({
-        token: TELEGA_MINIAPP_TOKEN
-      });
-    }
-
-    await telegaAdsController.ad_show({
-      adBlockUuid: TELEGA_AD_BLOCK_UUID
-    });
-
-    status.textContent = "Telega.io ad request finished. No additional user reward is issued.";
-  } catch (error) {
-    console.warn("Automatic Telega.io ad request failed:", error);
-    status.textContent = "No Telega.io advertisement is available right now. You can continue; your Monetag reward is unaffected.";
-  } finally {
-    telegaAdBusy = false;
-  }
 }
 
 /* REQUIRED RAPID ADS CHANNEL MEMBERSHIP */
