@@ -421,8 +421,6 @@ main[hidden]{display:none!important}
   </div>
 </div>
 
-<script src="https://inapp.telega.io/sdk/v1/sdk.js"></script>
-
 <script>
 /* TELEGRAM */
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -442,10 +440,6 @@ const PAYMENT_HISTORY_API = API_BASE + "/payment-history";
 const PAYMENT_STATUS_API = API_BASE + "/payment-status";
 const CHANNEL_MEMBERSHIP_API = API_BASE + "/channel-membership";
 const CHANNEL_URL = "https://t.me/rapidads_channel";
-
-// Telega.io is a separate revenue-only network. It never creates user rewards.
-const TELEGA_MINIAPP_TOKEN = "35a12a81-d6c1-44a0-b0a9-ba488d36ab71";
-const TELEGA_AD_BLOCK_UUID = "06de717a-0155-4204-bb8e-a63af37421f0";
 
 const MAX_HISTORY_ITEMS = 10;
 
