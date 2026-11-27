@@ -1638,9 +1638,7 @@ popupButton.addEventListener("click", function() {
     try {
       await pollPayment(
   popupSession.ymid,
-  "0.0002 USDT claim",
-  false,
-  true
+  "0.0002 USDT claim"
 );
     } catch (error) {
       console.error("Popup payment polling error:", error);
