@@ -1114,12 +1114,7 @@ async function getPaymentStatus(ymid) {
 }
 
 /* PAYMENT POLLING */
-async function pollPayment(
-  ymid,
-  rewardLabel,
-  triggerTelegaAfterPaid = false,
-  triggerTelemonixAfterPaid = false
-) {
+async function pollPayment(ymid, rewardLabel) {
   let paymentResult = null;
 
   for (let attempt = 0; attempt < 20; attempt++) {
@@ -1141,7 +1136,8 @@ async function pollPayment(
   const status = String(paymentResult?.status || "").toUpperCase();
 
   if (paymentResult && status === "PAID") {
-        // Immediately refresh Popup daily progress after successful payment.
+
+    // Refresh Popup daily progress after successful payment.
     if (paymentResult.daily_count !== undefined) {
       const count = Math.max(
         0,
@@ -1151,21 +1147,12 @@ async function pollPayment(
       document.getElementById("popupDailyTarget").textContent =
         count + "/50 claims";
     }
+
     const amount = (
       Number(paymentResult.amount_units) / 100000000
     ).toFixed(8);
 
-    // Telega.io is revenue-only and is attempted only after the backend
-    // confirms that this Monetag Interstitial payment is PAID.
-    // It never changes the Monetag reward or creates a second user payout.
-    if (triggerTelegaAfterPaid) {
-  await showTelegaAd();
-}
-
-if (triggerTelemonixAfterPaid) {
-  await showTelemonixRevenueAd();
-}
-
+    // Show payment confirmation immediately.
     showPaymentSuccessModal(
       "🎉 " + amount + " " + paymentResult.currency +
       " sent to your FaucetPay account!"
@@ -1174,13 +1161,17 @@ if (triggerTelemonixAfterPaid) {
     await loadPaymentHistory();
 
   } else if (paymentResult && status === "FAILED") {
+
     showToast("Payment failed. Please contact support.");
     await loadPaymentHistory();
 
   } else {
+
     showToast(
-      rewardLabel + " is awaiting verification or payment. Check your history shortly."
+      rewardLabel +
+      " is awaiting verification or payment. Check your history shortly."
     );
+
     await loadPaymentHistory();
   }
 }
