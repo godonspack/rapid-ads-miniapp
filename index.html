@@ -1344,7 +1344,7 @@ monetagButton.addEventListener("click", async function() {
     }
 
     if (sdkAttempted && ymid) {
-      await pollPayment(ymid, "0.0003 USDT claim", true);
+      await pollPayment(ymid, "0.0003 USDT claim");
     }
 
     monetagBusy = false;
