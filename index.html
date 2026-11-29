@@ -1783,7 +1783,10 @@ verifyChannelMembership();
     dailyBonusButton.addEventListener("click", function () {
       const botLink = "https://t.me/rapidads_bot?start=dailybonus";
 
-      dailyBonusStatus.textContent = "Opening Rapid Ads bot...";
+      dailyBonusButton.disabled = true;
+      dailyBonusButton.textContent = "✓ BOT LINK OPENED";
+      dailyBonusStatus.textContent =
+        "Telegram is opening. Continue in the Rapid Ads bot to claim your bonus.";
 
       if (
         window.Telegram &&
@@ -1794,6 +1797,11 @@ verifyChannelMembership();
       } else {
         window.location.href = botLink;
       }
+
+      setTimeout(function () {
+        dailyBonusButton.disabled = false;
+        dailyBonusButton.textContent = "🎁 OPEN DAILY BONUS";
+      }, 3000);
     });
   }
   </script>
