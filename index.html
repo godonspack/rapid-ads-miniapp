@@ -1774,7 +1774,7 @@ if (dailyBonusButton && dailyBonusStatus) {
     dailyBonusStatus.textContent = "Opening Rapid Ads bot...";
 
     try {
-      tg.openTelegramLink(botLink);
+      tg.openLink(botLink);
     } catch (error) {
       console.error("Daily Bonus navigation error:", error);
       showToast("Unable to open the bot. Please try again.");
