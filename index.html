@@ -657,39 +657,6 @@ const CHANNEL_URL = "https://t.me/rapidads_channel";
   const DAILY_BONUS_BOT_URL =
   "https://t.me/rapidads_bot?start=dailybonus";
 
-const dailyBonusButton =
-  document.getElementById("dailyBonusButton");
-
-const dailyBonusStatus =
-  document.getElementById("dailyBonusStatus");
-
-dailyBonusButton.addEventListener("click", function() {
-  if (!tg || !tg.initData) {
-    showToast("Please open Rapid Ads inside Telegram.");
-    return;
-  }
-
-  if (!emailRegisteredThisSession) {
-    showToast("Please register your FaucetPay email first.");
-    return;
-  }
-
-  dailyBonusButton.disabled = true;
-  dailyBonusButton.textContent = "OPENING BOT...";
-  dailyBonusStatus.textContent =
-    "Opening the Rapid Ads bot. Follow the instructions there.";
-
-  try {
-    tg.openTelegramLink(DAILY_BONUS_BOT_URL);
-  } catch (error) {
-    dailyBonusStatus.textContent =
-      "Unable to open the bot. Please try again.";
-
-    dailyBonusButton.disabled = false;
-    dailyBonusButton.textContent = "🎁 OPEN DAILY BONUS";
-  }
-});
-
 const MAX_HISTORY_ITEMS = 10;
 
   /* LITEBITS CONFIGURATION */
@@ -1776,24 +1743,49 @@ popupButton.addEventListener("click", function() {
 verifyChannelMembership();
 </script>
   <script>
-  const dailyBonusButton = document.getElementById("dailyBonusButton");
+const dailyBonusButton =
+  document.getElementById("dailyBonusButton");
 
-  if (dailyBonusButton) {
-    dailyBonusButton.addEventListener("click", function () {
-      const tg = window.Telegram && window.Telegram.WebApp;
-      const botLink = "https://t.me/rapidads_bot?start=dailybonus";
+const dailyBonusStatus =
+  document.getElementById("dailyBonusStatus");
 
-      if (tg && typeof tg.openTelegramLink === "function") {
-        tg.openTelegramLink(botLink);
+if (dailyBonusButton && dailyBonusStatus) {
+  dailyBonusButton.addEventListener("click", function () {
+    if (!tg || !tg.initData) {
+      showToast("Please open Rapid Ads inside Telegram.");
+      return;
+    }
 
-        setTimeout(function () {
-          tg.close();
-        }, 1000);
-      } else {
-        window.location.href = botLink;
-      }
-    });
-  }
+    if (!emailRegisteredThisSession) {
+      showToast("Please register your FaucetPay email first.");
+      return;
+    }
+
+    const botLink =
+      "https://t.me/rapidads_bot?start=dailybonus";
+
+    dailyBonusButton.disabled = true;
+    dailyBonusButton.textContent = "OPENING BOT...";
+    dailyBonusStatus.textContent =
+      "Opening Rapid Ads bot...";
+
+    try {
+      tg.openTelegramLink(botLink);
+
+      setTimeout(function () {
+        tg.close();
+      }, 1000);
+
+    } catch (error) {
+      console.error("Daily Bonus navigation error:", error);
+
+      dailyBonusButton.disabled = false;
+      dailyBonusButton.textContent = "🎁 OPEN DAILY BONUS";
+      dailyBonusStatus.textContent =
+        "Unable to open the bot. Please try again.";
+    }
+  });
+}
   </script>
 </body>
   </html>
