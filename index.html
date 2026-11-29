@@ -1775,5 +1775,27 @@ popupButton.addEventListener("click", function() {
 });
 verifyChannelMembership();
 </script>
+  <script>
+  const dailyBonusButton = document.getElementById("dailyBonusButton");
+  const dailyBonusStatus = document.getElementById("dailyBonusStatus");
+
+  if (dailyBonusButton && dailyBonusStatus) {
+    dailyBonusButton.addEventListener("click", function () {
+      const botLink = "https://t.me/rapidads_bot?start=dailybonus";
+
+      dailyBonusStatus.textContent = "Opening Rapid Ads bot...";
+
+      if (
+        window.Telegram &&
+        window.Telegram.WebApp &&
+        typeof window.Telegram.WebApp.openTelegramLink === "function"
+      ) {
+        window.Telegram.WebApp.openTelegramLink(botLink);
+      } else {
+        window.location.href = botLink;
+      }
+    });
+  }
+  </script>
 </body>
   </html>
