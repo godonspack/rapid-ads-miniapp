@@ -1271,6 +1271,44 @@ async function pollPayment(ymid, rewardLabel) {
   }
 }
 
+  function updateDailyBonusStatus(payments) {
+  const button = document.getElementById("dailyBonusButton");
+  const status = document.getElementById("dailyBonusStatus");
+
+  if (!button || !status) return;
+
+  const now = new Date();
+  const todayUTC = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate()
+  ) / 1000;
+
+  const tomorrowUTC = todayUTC + 86400;
+
+  const claimedToday = payments.some(payment => {
+    const createdAt = Number(payment.created_at);
+    return (
+      payment.source === "Daily Bonus" &&
+      String(payment.status || "").toUpperCase() === "PAID" &&
+      Number.isFinite(createdAt) &&
+      createdAt >= todayUTC &&
+      createdAt < tomorrowUTC
+    );
+  });
+
+  if (claimedToday) {
+    button.disabled = true;
+    button.textContent = "✅ BONUS ALREADY CLAIMED";
+    status.textContent =
+      "You've already claimed today's Daily Bonus. Come back tomorrow!";
+  } else {
+    button.disabled = false;
+    button.textContent = "🎁 OPEN DAILY BONUS";
+    status.textContent = "Open the bot to access your Daily Bonus.";
+  }
+}
+
 /* PAYMENT HISTORY */
 async function loadPaymentHistory() {
   const historyMessage = document.getElementById("historyMessage");
@@ -1305,6 +1343,8 @@ async function loadPaymentHistory() {
     const payments = Array.isArray(result.payments)
       ? result.payments
       : [];
+
+    updateDailyBonusStatus(payments);
 
     payments.sort((a, b) =>
       Number(b.created_at || 0) - Number(a.created_at || 0)
