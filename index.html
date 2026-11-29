@@ -1770,6 +1770,9 @@ if (dailyBonusButton && dailyBonusStatus) {
       "Opening Rapid Ads bot...";
 
     try {
+      console.log("Telegram WebApp:", tg);
+console.log("Telegram initData available:", !!tg.initData);
+console.log("Opening bot link:", botLink);
       tg.openTelegramLink(botLink);
 
     } catch (error) {
