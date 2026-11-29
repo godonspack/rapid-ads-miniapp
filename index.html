@@ -1771,19 +1771,26 @@ if (dailyBonusButton && dailyBonusStatus) {
 
     dailyBonusButton.disabled = true;
     dailyBonusButton.textContent = "OPENING BOT...";
-    dailyBonusStatus.textContent = "Opening Rapid Ads bot...";
+    dailyBonusStatus.textContent =
+      "Opening Daily Bonus in the Rapid Ads bot...";
 
     try {
-      tg.openLink(botLink);
+      tg.openTelegramLink(botLink);
+
+      setTimeout(function () {
+        tg.close();
+      }, 1000);
+
     } catch (error) {
       console.error("Daily Bonus navigation error:", error);
+
+      dailyBonusButton.disabled = false;
+      dailyBonusButton.textContent = "🎁 OPEN DAILY BONUS";
+      dailyBonusStatus.textContent =
+        "Unable to open the bot. Please try again.";
+
       showToast("Unable to open the bot. Please try again.");
     }
-
-    dailyBonusButton.disabled = false;
-    dailyBonusButton.textContent = "🎁 OPEN DAILY BONUS";
-    dailyBonusStatus.textContent =
-      "You can open the Daily Bonus bot whenever you're ready.";
   });
 }
   </script>
