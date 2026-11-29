@@ -1764,25 +1764,26 @@ if (dailyBonusButton && dailyBonusStatus) {
     const botLink =
       "https://t.me/rapidads_bot?start=dailybonus";
 
+    if (typeof tg.openTelegramLink !== "function") {
+      showToast("Telegram navigation is unavailable. Please update Telegram.");
+      return;
+    }
+
     dailyBonusButton.disabled = true;
     dailyBonusButton.textContent = "OPENING BOT...";
-    dailyBonusStatus.textContent =
-      "Opening Rapid Ads bot...";
+    dailyBonusStatus.textContent = "Opening Rapid Ads bot...";
 
     try {
-      console.log("Telegram WebApp:", tg);
-console.log("Telegram initData available:", !!tg.initData);
-console.log("Opening bot link:", botLink);
       tg.openTelegramLink(botLink);
-
     } catch (error) {
       console.error("Daily Bonus navigation error:", error);
-
-      dailyBonusButton.disabled = false;
-      dailyBonusButton.textContent = "🎁 OPEN DAILY BONUS";
-      dailyBonusStatus.textContent =
-        "Unable to open the bot. Please try again.";
+      showToast("Unable to open the bot. Please try again.");
     }
+
+    dailyBonusButton.disabled = false;
+    dailyBonusButton.textContent = "🎁 OPEN DAILY BONUS";
+    dailyBonusStatus.textContent =
+      "You can open the Daily Bonus bot whenever you're ready.";
   });
 }
   </script>
