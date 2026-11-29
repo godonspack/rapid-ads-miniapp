@@ -1780,17 +1780,15 @@ verifyChannelMembership();
 
   if (dailyBonusButton) {
     dailyBonusButton.addEventListener("click", function () {
+      const tg = window.Telegram && window.Telegram.WebApp;
       const botLink = "https://t.me/rapidads_bot?start=dailybonus";
 
-      if (
-        window.Telegram &&
-        window.Telegram.WebApp
-      ) {
-        window.Telegram.WebApp.openTelegramLink(botLink);
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(botLink);
 
         setTimeout(function () {
-          window.Telegram.WebApp.close();
-        }, 500);
+          tg.close();
+        }, 1000);
       } else {
         window.location.href = botLink;
       }
