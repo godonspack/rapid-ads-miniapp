@@ -449,6 +449,35 @@ main[hidden]{display:none!important}
     <p>Complete eligible Monetag advertisements and receive verified rewards directly through FaucetPay.</p>
   </section>
 
+  <!-- DAILY BONUS -->
+<section class="network-card">
+  <div class="network-top">
+    <div class="network-icon">🎁</div>
+    <div class="network-info">
+      <h3>Daily Bonus</h3>
+      <p>Claim your daily reward through our Telegram bot.</p>
+    </div>
+    <div class="badge">DAILY</div>
+  </div>
+
+  <div class="network-details">
+    <div class="detail">Reward<strong>0.0002 USDT</strong></div>
+    <div class="detail">Frequency<strong>Once per day</strong></div>
+    <div class="detail">Payment<strong>FaucetPay</strong></div>
+  </div>
+
+  <button class="main-button" id="dailyBonusButton" type="button">
+    🎁 OPEN DAILY BONUS
+  </button>
+
+  <div id="dailyBonusStatus"
+       class="detail"
+       style="margin-top:12px;text-align:center;"
+       aria-live="polite">
+    Open the bot to access your Daily Bonus.
+  </div>
+</section>
+
   <div class="section-title">
     <h2>Available Claims</h2>
     <span>Monetag</span>
@@ -624,6 +653,42 @@ const PAYMENT_HISTORY_API = API_BASE + "/payment-history";
 const PAYMENT_STATUS_API = API_BASE + "/payment-status";
 const CHANNEL_MEMBERSHIP_API = API_BASE + "/channel-membership";
 const CHANNEL_URL = "https://t.me/rapidads_channel";
+
+  const DAILY_BONUS_BOT_URL =
+  "https://t.me/rapidads_bot?start=dailybonus";
+
+const dailyBonusButton =
+  document.getElementById("dailyBonusButton");
+
+const dailyBonusStatus =
+  document.getElementById("dailyBonusStatus");
+
+dailyBonusButton.addEventListener("click", function() {
+  if (!tg || !tg.initData) {
+    showToast("Please open Rapid Ads inside Telegram.");
+    return;
+  }
+
+  if (!emailRegisteredThisSession) {
+    showToast("Please register your FaucetPay email first.");
+    return;
+  }
+
+  dailyBonusButton.disabled = true;
+  dailyBonusButton.textContent = "OPENING BOT...";
+  dailyBonusStatus.textContent =
+    "Opening the Rapid Ads bot. Follow the instructions there.";
+
+  try {
+    tg.openTelegramLink(DAILY_BONUS_BOT_URL);
+  } catch (error) {
+    dailyBonusStatus.textContent =
+      "Unable to open the bot. Please try again.";
+
+    dailyBonusButton.disabled = false;
+    dailyBonusButton.textContent = "🎁 OPEN DAILY BONUS";
+  }
+});
 
 const MAX_HISTORY_ITEMS = 10;
 
