@@ -24,6 +24,26 @@ body{
 }
 .container{width:100%;max-width:520px;margin:auto;padding:18px 16px 40px}
 .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+  /* FAUCETSURF BANNER */
+.faucetsurf-banner-wrap {
+  width: 100%;
+  margin: 0 auto 22px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.faucetsurf-banner-stage {
+  width: 728px;
+  height: 90px;
+  flex-shrink: 0;
+  transform-origin: top left;
+}
+
+#ad-slot-8508 {
+  width: 728px;
+  height: 90px;
+}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{
   width:43px;height:43px;border-radius:14px;display:flex;align-items:center;
@@ -345,6 +365,50 @@ main[hidden]{display:none!important}
   </div>
   <div class="status">● ONLINE</div>
 </header>
+
+  <!-- FAUCETSURF 728x90 BANNER -->
+<div class="faucetsurf-banner-wrap">
+  <div class="faucetsurf-banner-stage">
+    <div id="ad-slot-8508"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+    var container = document.getElementById("ad-slot-8508");
+
+    if(container){
+        var script = document.createElement("script");
+
+        script.src =
+          "https://faucetsurf.link/adnetwork/serve.php?publisher_id=14785&website=" +
+          encodeURIComponent("https://rapidads.name.ng");
+
+        script.async = true;
+        container.appendChild(script);
+    }
+})();
+</script>
+
+  <script>
+(function() {
+  const wrapper = document.querySelector(".faucetsurf-banner-wrap");
+  const stage = document.querySelector(".faucetsurf-banner-stage");
+
+  if (!wrapper || !stage) return;
+
+  function resizeFaucetSurfBanner() {
+    const scale = Math.min(1, wrapper.clientWidth / 728);
+
+    stage.style.transform = "scale(" + scale + ")";
+    wrapper.style.height = (90 * scale) + "px";
+  }
+
+  resizeFaucetSurfBanner();
+
+  window.addEventListener("resize", resizeFaucetSurfBanner);
+})();
+ </script>
 
 <main id="channelGateScreen" hidden>
   <section class="hero">
