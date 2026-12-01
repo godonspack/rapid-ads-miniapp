@@ -374,52 +374,37 @@ main[hidden]{display:none!important}
 </div>
 
 <script>
-(function(){
-    var container = document.getElementById("ad-slot-8508");
+(function () {
+    const container = document.getElementById("ad-slot-8508");
 
-    if(container){
-        var script = document.createElement("script");
-
-        script.src =
-          "https://faucetsurf.link/adnetwork/serve.php?publisher_id=14785&website=" +
-          encodeURIComponent("https://rapidads.name.ng");
-
-        script.async = true;
-        container.appendChild(script);
+    if (!container) {
+        console.error("FaucetSurf: ad container not found.");
+        return;
     }
-})();
-</script>
-
-  <script>
-(function(){
-    var container = document.getElementById("ad-slot-8508");
-    if (!container) return;
 
     container.innerHTML =
-      '<div style="width:100%;text-align:center;color:#9ca3af;font-size:12px;padding:10px;">Loading FaucetSurf banner...</div>';
+        '<div style="text-align:center;color:#9ca3af;padding:15px;font-size:12px;">FaucetSurf: loading banner...</div>';
 
-    var script = document.createElement("script");
+    const script = document.createElement("script");
 
     script.src =
-      "https://faucetsurf.link/adnetwork/serve.php?publisher_id=14785&website=" +
-      encodeURIComponent("https://rapidads.name.ng");
+        "https://faucetsurf.link/adnetwork/serve.php?publisher_id=14785&website=" +
+        encodeURIComponent("https://rapidads.name.ng");
 
     script.async = true;
 
-    script.onload = function() {
-        console.log("FaucetSurf script loaded.");
+    script.onload = function () {
+        console.log("FaucetSurf serving script loaded.");
     };
 
-    script.onerror = function() {
+    script.onerror = function () {
         container.innerHTML =
-          '<div style="text-align:center;color:#ff7777;font-size:12px;padding:10px;">FaucetSurf script failed to load.</div>';
-
-        console.error("FaucetSurf script failed to load.");
+            '<div style="text-align:center;color:#ff7777;padding:15px;font-size:12px;">FaucetSurf failed to load.</div>';
     };
 
     container.appendChild(script);
 })();
-  </script>
+</script>
 
 <main id="channelGateScreen" hidden>
   <section class="hero">
