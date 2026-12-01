@@ -391,24 +391,35 @@ main[hidden]{display:none!important}
 </script>
 
   <script>
-(function() {
-  const wrapper = document.querySelector(".faucetsurf-banner-wrap");
-  const stage = document.querySelector(".faucetsurf-banner-stage");
+(function(){
+    var container = document.getElementById("ad-slot-8508");
+    if (!container) return;
 
-  if (!wrapper || !stage) return;
+    container.innerHTML =
+      '<div style="width:100%;text-align:center;color:#9ca3af;font-size:12px;padding:10px;">Loading FaucetSurf banner...</div>';
 
-  function resizeFaucetSurfBanner() {
-    const scale = Math.min(1, wrapper.clientWidth / 728);
+    var script = document.createElement("script");
 
-    stage.style.transform = "scale(" + scale + ")";
-    wrapper.style.height = (90 * scale) + "px";
-  }
+    script.src =
+      "https://faucetsurf.link/adnetwork/serve.php?publisher_id=14785&website=" +
+      encodeURIComponent("https://rapidads.name.ng");
 
-  resizeFaucetSurfBanner();
+    script.async = true;
 
-  window.addEventListener("resize", resizeFaucetSurfBanner);
+    script.onload = function() {
+        console.log("FaucetSurf script loaded.");
+    };
+
+    script.onerror = function() {
+        container.innerHTML =
+          '<div style="text-align:center;color:#ff7777;font-size:12px;padding:10px;">FaucetSurf script failed to load.</div>';
+
+        console.error("FaucetSurf script failed to load.");
+    };
+
+    container.appendChild(script);
 })();
- </script>
+  </script>
 
 <main id="channelGateScreen" hidden>
   <section class="hero">
