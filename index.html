@@ -302,6 +302,42 @@ main[hidden]{display:none!important}
   line-height: 1.6;
   margin-top: 17px;
   }
+  /* =================================
+   RAPID ADS UNIQUE NETWORK COLOURS
+================================= */
+
+/* Monetag Interstitial — Midnight Blue */
+.network-card--interstitial {
+  background: linear-gradient(
+    145deg,
+    #142d55 0%,
+    #101b32 55%,
+    #111827 100%
+  );
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+/* Monetag Popup — Royal Purple */
+.network-card--popup {
+  background: linear-gradient(
+    145deg,
+    #38205e 0%,
+    #211735 55%,
+    #171426 100%
+  );
+  border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+/* LiteBits — Emerald Green */
+.network-card--litebits {
+  background: linear-gradient(
+    145deg,
+    #104b42 0%,
+    #12342f 55%,
+    #102521 100%
+  );
+  border: 1px solid rgba(20, 184, 166, 0.4);
+  }
 </style>
 </head>
 
@@ -484,7 +520,7 @@ main[hidden]{display:none!important}
   </div>
 
   <!-- INTERSTITIAL CLAIM -->
-  <section class="network-card">
+  <section class="network-card network-card--interstitial">
     <div class="network-top">
       <div class="network-icon">📺</div>
       <div class="network-info">
@@ -510,7 +546,7 @@ main[hidden]{display:none!important}
   </section>
 
   <!-- POPUP CLAIM -->
-  <section class="network-card">
+  <section class="network-card network-card--popup">
     <div class="network-top">
       <div class="network-icon">🪟</div>
       <div class="network-info">
@@ -536,7 +572,7 @@ main[hidden]{display:none!important}
   </section>
 
   <!-- LITEBITS REWARDED ADS -->
-<section class="network-card">
+<section class="network-card network-card--litebits">
   <div class="network-top">
     <div class="network-icon">🎁</div>
     <div class="network-info">
