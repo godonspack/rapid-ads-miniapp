@@ -1373,10 +1373,22 @@ async function loadPaymentHistory() {
     }
 
     const payments = Array.isArray(result.payments)
-      ? result.payments
-      : [];
+  ? result.payments
+  : [];
 
-    updateDailyBonusStatus(payments);
+// Check outstanding Monetag UNKNOWN payments.
+// The Worker decides whether the 30-second timeout has elapsed.
+await recoverUnknownMonetagPayments(payments);
+
+// Refresh Monetag availability after recovery checks.
+await refreshMonetagCooldown();
+
+if (emailRegisteredThisSession) {
+  preparePopupSession();
+}
+
+// Update the bonus status using the payment records.
+updateDailyBonusStatus(payments);
 
     payments.sort((a, b) =>
       Number(b.created_at || 0) - Number(a.created_at || 0)
