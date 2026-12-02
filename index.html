@@ -1376,6 +1376,13 @@ async function loadPaymentHistory() {
   ? result.payments
   : [];
 
+    // Recover expired UNKNOWN Monetag payments.
+await recoverUnknownMonetagPayments(payments);
+
+// Refresh Monetag availability after recovery.
+await refreshMonetagCooldown();
+await preparePopupSession();
+
 // Check outstanding Monetag UNKNOWN payments.
 // The Worker decides whether the 30-second timeout has elapsed.
 await recoverUnknownMonetagPayments(payments);
