@@ -1328,13 +1328,17 @@ async function pollPayment(ymid, rewardLabel) {
   const unresolvedPayments = payments.filter(payment =>
     String(payment.source || "").toUpperCase() === "MONETAG" &&
     String(payment.status || "").toUpperCase() === "UNKNOWN" &&
-    payment.session_id
+    payment.ymid
   );
 
   for (const payment of unresolvedPayments) {
     try {
-      // The Worker checks whether the 30-second UNKNOWN timeout has elapsed.
-      await getPaymentStatus(payment.session_id);
+      const result = await getPaymentStatus(payment.ymid);
+
+      if (result && result.status) {
+        payment.status = String(result.status).toUpperCase();
+      }
+
     } catch (error) {
       console.log("UNKNOWN payment recovery check:", error);
     }
