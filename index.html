@@ -1208,7 +1208,7 @@ async function getPaymentStatus(ymid) {
   return result;
 }
 
-/* PAYMENT POLLING */
+/* PAYMENT POLLING — 30-SECOND PAYMENT WINDOW */
 async function pollPayment(ymid, rewardLabel) {
   let paymentResult = null;
 
@@ -1216,23 +1216,29 @@ async function pollPayment(ymid, rewardLabel) {
     try {
       paymentResult = await getPaymentStatus(ymid);
 
-      if (["PAID", "FAILED", "NOT_FOUND"].includes(
-        String(paymentResult.status || "").toUpperCase()
-      )) {
+      const status = String(
+        paymentResult.status || ""
+      ).toUpperCase();
+
+      if (["PAID", "FAILED", "NOT_FOUND"].includes(status)) {
         break;
       }
+
     } catch (error) {
       console.log("Payment status check:", error);
     }
 
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    if (attempt < 19) {
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
   }
 
-  const status = String(paymentResult?.status || "").toUpperCase();
+  const status = String(
+    paymentResult?.status || ""
+  ).toUpperCase();
 
   if (paymentResult && status === "PAID") {
 
-    // Refresh Popup daily progress after successful payment.
     if (paymentResult.daily_count !== undefined) {
       const count = Math.max(
         0,
@@ -1247,7 +1253,6 @@ async function pollPayment(ymid, rewardLabel) {
       Number(paymentResult.amount_units) / 100000000
     ).toFixed(8);
 
-    // Show payment confirmation immediately.
     showPaymentSuccessModal(
       "🎉 " + amount + " " + paymentResult.currency +
       " sent to your FaucetPay account!"
@@ -1257,17 +1262,27 @@ async function pollPayment(ymid, rewardLabel) {
 
   } else if (paymentResult && status === "FAILED") {
 
-    showToast("Payment failed. Please contact support.");
+    showToast("Payment failed. You can try a fresh claim after your cooldown.");
+
     await loadPaymentHistory();
+
+  } else if (paymentResult && status === "NOT_FOUND") {
+
+    showToast("The payment session could not be found. Please refresh your claim.");
 
   } else {
 
     showToast(
-      rewardLabel +
-      " is awaiting verification or payment. Check your history shortly."
+      "Payment verification took longer than expected. Your claim status will update shortly."
     );
 
     await loadPaymentHistory();
+  }
+
+  // Refresh both Monetag claim options after payment polling.
+  if (emailRegisteredThisSession) {
+    await refreshMonetagCooldown();
+    await preparePopupSession();
   }
 }
 
