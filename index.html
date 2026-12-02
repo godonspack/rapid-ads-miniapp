@@ -1324,6 +1324,23 @@ async function pollPayment(ymid, rewardLabel) {
   }
 }
 
+  async function recoverUnknownMonetagPayments(payments) {
+  const unresolvedPayments = payments.filter(payment =>
+    String(payment.source || "").toUpperCase() === "MONETAG" &&
+    String(payment.status || "").toUpperCase() === "UNKNOWN" &&
+    payment.session_id
+  );
+
+  for (const payment of unresolvedPayments) {
+    try {
+      // The Worker checks whether the 30-second UNKNOWN timeout has elapsed.
+      await getPaymentStatus(payment.session_id);
+    } catch (error) {
+      console.log("UNKNOWN payment recovery check:", error);
+    }
+  }
+}
+
 /* PAYMENT HISTORY */
 async function loadPaymentHistory() {
   const historyMessage = document.getElementById("historyMessage");
