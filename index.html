@@ -1082,6 +1082,7 @@ emailForm.addEventListener("submit", async function(event) {
     await Promise.all([
       refreshMonetagCooldown(),
       loadPaymentHistory()
+      loadReferralDashboard();
     ]);
 
     preparePopupSession();
@@ -1569,6 +1570,211 @@ updateDailyBonusStatus(payments);
 
 document.getElementById("refreshHistoryButton")
   .addEventListener("click", loadPaymentHistory);
+
+  /* REFERRAL DASHBOARD */
+
+let referralRequestInProgress = false;
+let currentReferralLink = "";
+
+async function loadReferralDashboard() {
+  const message = document.getElementById("referralMessage");
+  const referralList = document.getElementById("referralList");
+  const rewardList = document.getElementById("referralRewardList");
+
+  if (!tg || !tg.initData) {
+    message.textContent =
+      "Please open Rapid Ads inside Telegram.";
+    return;
+  }
+
+  if (referralRequestInProgress) return;
+
+  referralRequestInProgress = true;
+  message.textContent = "Loading referrals...";
+  referralList.replaceChildren();
+  rewardList.replaceChildren();
+
+  try {
+    const response = await fetch(REFERRAL_DASHBOARD_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        initData: tg.initData
+      })
+    });
+
+    const result = await readResponse(response);
+
+    if (!response.ok || result.ok !== true) {
+      throw new Error(
+        result.error || "Unable to load referrals."
+      );
+    }
+
+    currentReferralLink = result.referral_link || "";
+
+    document.getElementById("referralLink").value =
+      currentReferralLink;
+
+    document.getElementById("referralTotal").textContent =
+      result.summary?.total_referrals ?? 0;
+
+    document.getElementById("referralPending").textContent =
+      result.summary?.pending_referrals ?? 0;
+
+    document.getElementById("referralQualified").textContent =
+      result.summary?.qualified_referrals ?? 0;
+
+    const referrals = Array.isArray(result.referrals)
+      ? result.referrals
+      : [];
+
+    if (referrals.length === 0) {
+      message.textContent =
+        "You have not referred anyone yet. Share your link to get started.";
+    } else {
+      message.textContent =
+        referrals.length + " referral record(s).";
+
+      referrals.forEach(referral => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const title = document.createElement("strong");
+        title.textContent =
+          "Telegram user " + referral.referred_telegram_id;
+
+        const progress = document.createElement("div");
+        progress.textContent =
+          "Verified Monetag ads: " +
+          referral.completion_count + "/3";
+
+        const status = document.createElement("div");
+        status.textContent =
+          "Referral status: " + referral.status;
+
+        item.append(title, progress, status);
+
+        if (referral.reward) {
+          const reward = document.createElement("div");
+          reward.textContent =
+            "Reward: " +
+            Number(referral.reward.amount_usdt).toFixed(6) +
+            " USDT • " + referral.reward.status;
+
+          item.appendChild(reward);
+        }
+
+        referralList.appendChild(item);
+      });
+    }
+
+    const rewards = Array.isArray(result.rewards)
+      ? result.rewards
+      : [];
+
+    if (rewards.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No referral rewards yet.";
+      rewardList.appendChild(empty);
+    } else {
+      rewards.forEach(reward => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const amount = document.createElement("strong");
+        amount.textContent =
+          Number(reward.amount_usdt).toFixed(6) + " USDT";
+
+        const status = document.createElement("div");
+        status.textContent = "Status: " + reward.status;
+
+        const date = document.createElement("div");
+        const timestamp = new Date(
+          Number(reward.created_at) * 1000
+        );
+
+        date.textContent = isNaN(timestamp.getTime())
+          ? "Date unavailable"
+          : timestamp.toLocaleString();
+
+        item.append(amount, status, date);
+        rewardList.appendChild(item);
+      });
+    }
+
+  } catch (error) {
+    message.textContent =
+      error.message || "Unable to load referral dashboard.";
+
+  } finally {
+    referralRequestInProgress = false;
+  }
+}
+
+document.getElementById("refreshReferralButton")
+  .addEventListener("click", loadReferralDashboard);
+
+document.getElementById("copyReferralButton")
+  .addEventListener("click", async function() {
+    if (!currentReferralLink) {
+      showToast("Load your referral link first.");
+      return;
+    }
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(currentReferralLink);
+      } else {
+        const input = document.getElementById("referralLink");
+        input.focus();
+        input.select();
+
+        if (!document.execCommand("copy")) {
+          throw new Error("Copy not supported.");
+        }
+      }
+
+      showToast("Referral link copied!");
+
+    } catch {
+      showToast("Unable to copy. Select and copy the link manually.");
+    }
+  });
+
+document.getElementById("shareReferralButton")
+  .addEventListener("click", async function() {
+    if (!currentReferralLink) {
+      showToast("Load your referral link first.");
+      return;
+    }
+
+    const shareData = {
+      title: "Join Rapid Ads",
+      text: "Join me on Rapid Ads and earn rewards!",
+      url: currentReferralLink
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        const telegramShare =
+          "https://t.me/share/url?url=" +
+          encodeURIComponent(currentReferralLink) +
+          "&text=" +
+          encodeURIComponent(shareData.text);
+
+        window.open(telegramShare, "_blank");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        showToast("Unable to open the share option.");
+      }
+    }
+  });
 
 /* INTERSTITIAL CLAIM BUTTON */
 monetagButton.addEventListener("click", async function() {
