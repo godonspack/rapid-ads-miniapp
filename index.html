@@ -686,6 +686,7 @@ const MONETAG_REGISTER_API = API_BASE + "/monetag-register";
 const MONETAG_COOLDOWN_API = API_BASE + "/monetag-cooldown-start";
 const MONETAG_POPUP_PREPARE_API = API_BASE + "/monetag-popup-prepare";
 const PAYMENT_HISTORY_API = API_BASE + "/payment-history";
+const REFERRAL_DASHBOARD_API = API_BASE + "/referral-dashboard";
 const PAYMENT_STATUS_API = API_BASE + "/payment-status";
 const CHANNEL_MEMBERSHIP_API = API_BASE + "/channel-membership";
 const CHANNEL_URL = "https://t.me/rapidads_channel";
@@ -1380,6 +1381,81 @@ async function pollPayment(ymid, rewardLabel) {
     }
   }
 }
+
+  <!-- RAPID ADS REFERRALS -->
+<div class="section-title">
+  <h2>🤝 Referrals</h2>
+  <span>Invite and earn</span>
+</div>
+
+<section class="history-card" id="referralDashboard">
+  <h3>Your Referral Link</h3>
+
+  <p>
+    Earn 0.001 USDT when someone you invite completes
+    3 server-verified Monetag ads.
+  </p>
+
+  <input
+    id="referralLink"
+    type="text"
+    readonly
+    aria-label="Your Rapid Ads referral link"
+    style="width:100%;padding:12px;border-radius:10px;
+           margin:10px 0;background:#162235;color:#f3f7ff;
+           border:1px solid rgba(255,255,255,.12);"
+  >
+
+  <button
+    class="main-button"
+    id="copyReferralButton"
+    type="button"
+  >
+    COPY REFERRAL LINK
+  </button>
+
+  <button
+    class="secondary-button"
+    id="shareReferralButton"
+    type="button"
+  >
+    SHARE INVITE
+  </button>
+
+  <div class="network-details" style="margin-top:18px;">
+    <div class="detail">
+      Total referrals
+      <strong id="referralTotal">0</strong>
+    </div>
+
+    <div class="detail">
+      In progress
+      <strong id="referralPending">0</strong>
+    </div>
+
+    <div class="detail">
+      Qualified
+      <strong id="referralQualified">0</strong>
+    </div>
+  </div>
+
+  <h3 style="margin-top:22px;">Referred Users</h3>
+  <p id="referralMessage" aria-live="polite">
+    Load your referral information.
+  </p>
+  <div id="referralList"></div>
+
+  <h3 style="margin-top:22px;">Referral Reward History</h3>
+  <div id="referralRewardList"></div>
+
+  <button
+    class="secondary-button"
+    id="refreshReferralButton"
+    type="button"
+  >
+    ↻ REFRESH REFERRALS
+  </button>
+</section>
 
 /* PAYMENT HISTORY */
 async function loadPaymentHistory() {
