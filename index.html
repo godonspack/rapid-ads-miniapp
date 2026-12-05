@@ -1802,7 +1802,8 @@ const referrals = allReferrals.slice(0, 10);
         "You have not referred anyone yet. Share your link to get started.";
     } else {
       message.textContent =
-        referrals.length + " referral record(s).";
+  "Showing " + referrals.length + " of " +
+  allReferrals.length + " referral record(s).";
 
       referrals.forEach(referral => {
         const item = document.createElement("div");
@@ -1837,9 +1838,11 @@ const referrals = allReferrals.slice(0, 10);
       });
     }
 
-    const rewards = Array.isArray(result.rewards)
-      ? result.rewards
-      : [];
+    const allRewards = Array.isArray(result.rewards)
+  ? result.rewards
+  : [];
+
+const rewards = allRewards.slice(0, 10);
 
     if (rewards.length === 0) {
       const empty = document.createElement("p");
