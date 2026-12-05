@@ -1261,10 +1261,16 @@ emailForm.addEventListener("submit", async function(event) {
     }
 
     emailRegisteredThisSession = true;
-    registrationScreen.hidden = true;
-    earnScreen.hidden = false;
 
-    showToast("FaucetPay email saved successfully.");
+registrationScreen.hidden = true;
+earnScreen.hidden = false;
+referralScreen.hidden = true;
+
+mainNavigation.hidden = false;
+
+showAppSection("earn");
+
+showToast("FaucetPay email saved successfully.");
 
     initializeInAppInterstitial();
 
