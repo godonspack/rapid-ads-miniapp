@@ -1276,8 +1276,7 @@ showToast("FaucetPay email saved successfully.");
 
     await Promise.all([
   refreshMonetagCooldown(),
-  loadPaymentHistory(),
-  loadReferralDashboard()
+  loadPaymentHistory()
 ]);
 
     preparePopupSession();
