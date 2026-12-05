@@ -223,6 +223,39 @@ body{
   }
 }
 
+  /* MAIN APP NAVIGATION */
+.main-navigation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.main-navigation[hidden] {
+  display: none !important;
+}
+
+.nav-button {
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 13px 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.nav-button.active {
+  background: rgba(33,230,161,.12);
+  border-color: rgba(33,230,161,.25);
+  color: var(--green);
+}
+
 main[hidden]{display:none!important}
 #channelGateScreen[hidden]{display:none!important}
 @media(max-width:360px){
@@ -381,6 +414,24 @@ main[hidden]{display:none!important}
   </div>
   <div class="status">● ONLINE</div>
 </header>
+
+  <nav class="main-navigation" id="mainNavigation" hidden>
+  <button
+    class="nav-button active"
+    id="earnNavButton"
+    type="button"
+  >
+    📺 EARN
+  </button>
+
+  <button
+    class="nav-button"
+    id="referralNavButton"
+    type="button"
+  >
+    🤝 REFERRALS
+  </button>
+  </nav>
 
 <main id="channelGateScreen" hidden>
   <section class="hero">
