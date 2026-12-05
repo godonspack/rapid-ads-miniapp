@@ -981,6 +981,47 @@ const channelStatus = document.getElementById("channelStatus");
 const registrationScreen = document.getElementById("registrationScreen");
 const earnScreen = document.getElementById("earnScreen");
 
+  /* MAIN APP NAVIGATION */
+
+const mainNavigation =
+  document.getElementById("mainNavigation");
+
+const earnNavButton =
+  document.getElementById("earnNavButton");
+
+const referralNavButton =
+  document.getElementById("referralNavButton");
+
+const referralScreen =
+  document.getElementById("referralScreen");
+
+function showAppSection(section) {
+  earnScreen.hidden = section !== "earn";
+  referralScreen.hidden = section !== "referrals";
+
+  earnNavButton.classList.toggle(
+    "active",
+    section === "earn"
+  );
+
+  referralNavButton.classList.toggle(
+    "active",
+    section === "referrals"
+  );
+
+  if (section === "referrals") {
+    loadReferralDashboard();
+  }
+}
+
+earnNavButton.addEventListener("click", function() {
+  showAppSection("earn");
+});
+
+referralNavButton.addEventListener("click", function() {
+  showAppSection("referrals");
+});
+
 let monetagBusy = false;
 let popupBusy = false;
 let emailRegisteredThisSession = false;
