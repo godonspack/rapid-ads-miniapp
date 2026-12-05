@@ -1043,20 +1043,16 @@ const referralScreen =
   document.getElementById("referralScreen");
 
 function showAppSection(section) {
-  earnScreen.hidden = section !== "earn";
-  referralScreen.hidden = section !== "referrals";
+  const showingEarn = section === "earn";
 
-  earnNavButton.classList.toggle(
-    "active",
-    section === "earn"
-  );
+  earnHero.hidden = !showingEarn;
+  earnScreen.hidden = !showingEarn;
+  referralScreen.hidden = showingEarn;
 
-  referralNavButton.classList.toggle(
-    "active",
-    section === "referrals"
-  );
+  earnNavButton.classList.toggle("active", showingEarn);
+  referralNavButton.classList.toggle("active", !showingEarn);
 
-  if (section === "referrals") {
+  if (!showingEarn) {
     loadReferralDashboard();
   }
 }
@@ -1082,7 +1078,10 @@ let monetagTimerInterval = null;
 /* Check channel access first. Email is still requested each app session. */
 channelGateScreen.hidden = false;
 registrationScreen.hidden = true;
+earnHero.hidden = true;
 earnScreen.hidden = true;
+referralScreen.hidden = true;
+mainNavigation.hidden = true;
 
 /* SAFE RESPONSE PARSING */
 async function readResponse(response) {
