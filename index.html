@@ -1792,10 +1792,11 @@ async function loadReferralDashboard() {
     document.getElementById("referralQualified").textContent =
       result.summary?.qualified_referrals ?? 0;
 
-    const referrals = Array.isArray(result.referrals)
-      ? result.referrals
-      : [];
+    const allReferrals = Array.isArray(result.referrals)
+  ? result.referrals
+  : [];
 
+const referrals = allReferrals.slice(0, 10);
     if (referrals.length === 0) {
       message.textContent =
         "You have not referred anyone yet. Share your link to get started.";
