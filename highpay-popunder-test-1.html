@@ -10,7 +10,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-
 main{width:min(100%,440px);box-sizing:border-box;padding:28px;border:1px solid #263847;border-radius:18px;background:#101a25;text-align:center}
 h1{margin:0 0 12px;font-size:23px}
 p{color:#b8c8c2;line-height:1.55}
-button{margin-top:12px;padding:14px 20px;border:0;border-radius:10px;background:#21e6a1;color:#06130e;font-weight:700;font-size:16px}
+button{margin-top:12px;padding:14px 20px;border:0;border-radius:10px;background:#21e6a1;color:#06130e;font-weight:700;font-size:16px;cursor:pointer}
 small{display:block;margin-top:18px;color:#8fa39b;line-height:1.5}
 </style>
 </head>
@@ -19,21 +19,32 @@ small{display:block;margin-top:18px;color:#8fa39b;line-height:1.5}
 <h1>Rapid Ads — Highpay Popunder Test</h1>
 <p>This temporary page tests the Highpay Popunder zone independently of the Telegram Mini App.</p>
 <p>Wait for the page to finish loading, then tap the button once. If Highpay serves a Popunder, it may open in a new tab or window.</p>
+
 <button type="button" id="testButton">Test Popunder</button>
 <p id="testStatus">Waiting for tap...</p>
+
 <small>Test page only. It does not connect to Rapid Ads accounts, balances, rewards, or payouts.</small>
 </main>
+
+<!-- Highpay official Popunder embed code -->
 <div id="highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-POPUNDER_POPUNDER"></div>
+
 <script>
 window.hpa=window.hpa||{q:[]};
-window.hpa.q.push({zone:'RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-POPUNDER_POPUNDER',serve:'https://highpay-ads.com'});
+window.hpa.q.push({
+  zone:'RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-POPUNDER_POPUNDER',
+  serve:'https://highpay-ads.com'
+});
 </script>
+
 <script async src="https://cdn.highpay-ads.com/cdn/js/loader.v1.js?rev=7"></script>
-  <script>
+
+<script>
 document.getElementById("testButton").addEventListener("click", function () {
   document.getElementById("testStatus").textContent = "Button tap detected!";
   this.textContent = "Tap detected!";
 });
-  </script>
+</script>
+
 </body>
 </html>
