@@ -20,6 +20,7 @@ small{display:block;margin-top:18px;color:#8fa39b;line-height:1.5}
 <p>This temporary page tests the Highpay Popunder zone independently of the Telegram Mini App.</p>
 <p>Wait for the page to finish loading, then tap the button once. If Highpay serves a Popunder, it may open in a new tab or window.</p>
 <button type="button" id="testButton">Test Popunder</button>
+<p id="testStatus">Waiting for tap...</p>
 <small>Test page only. It does not connect to Rapid Ads accounts, balances, rewards, or payouts.</small>
 </main>
 <div id="highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-POPUNDER_POPUNDER"></div>
@@ -28,5 +29,11 @@ window.hpa=window.hpa||{q:[]};
 window.hpa.q.push({zone:'RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-POPUNDER_POPUNDER',serve:'https://highpay-ads.com'});
 </script>
 <script async src="https://cdn.highpay-ads.com/cdn/js/loader.v1.js?rev=7"></script>
+  <script>
+document.getElementById("testButton").addEventListener("click", function () {
+  document.getElementById("testStatus").textContent = "Button tap detected!";
+  this.textContent = "Tap detected!";
+});
+  </script>
 </body>
 </html>
