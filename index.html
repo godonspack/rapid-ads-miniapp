@@ -658,6 +658,11 @@ main[hidden] {
     </div>
   </section>
 
+  <!-- HIGHPAY ADS POPUNDER ZONE -->
+  <div
+    id="highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-POPUNDER_POPUNDER"
+  ></div>
+
   <div class="section-title">
     <h2>Available Claims</h2>
     <span>Monetag</span>
@@ -1091,6 +1096,12 @@ function initializeHighPayBanner() {
   window.hpa = window.hpa || { q: [] };
   window.hpa.q.push({
     zone: "RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER_300X250",
+    serve: "https://highpay-ads.com"
+  });
+
+  // Register the revenue-only Popunder zone using the same Highpay loader.
+  window.hpa.q.push({
+    zone: "RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-POPUNDER_POPUNDER",
     serve: "https://highpay-ads.com"
   });
 
