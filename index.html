@@ -398,6 +398,41 @@ main[hidden] {
   );
   border: 1px solid rgba(20, 184, 166, 0.4);
   }
+
+/* HIGHPAY ADS RESPONSIVE BANNER */
+.highpay-banner-card {
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 12px;
+  overflow: hidden;
+  background: rgba(17,26,40,.72);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.highpay-banner-label {
+  margin: 0 0 10px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+}
+.highpay-banner-slot {
+  width: 100%;
+  max-width: 300px;
+  min-height: 250px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+}
+#highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER_300X250 {
+  width: 100%;
+  max-width: 300px;
+  min-height: 250px;
+}
+
 </style>
 </head>
 
@@ -610,6 +645,18 @@ main[hidden] {
     Open the bot to access your Daily Bonus.
   </div>
 </section>
+
+  <!-- HIGHPAY ADS BANNER -->
+  <section class="highpay-banner-card" aria-label="Advertisement">
+    <div class="highpay-banner-label">Advertisement</div>
+    <div class="highpay-banner-slot">
+      <div
+        id="highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER_300X250"
+        data-hpa-size="300x250"
+        style="min-height:250px"
+      ></div>
+    </div>
+  </section>
 
   <div class="section-title">
     <h2>Available Claims</h2>
@@ -1030,6 +1077,33 @@ const earnScreen = document.getElementById("earnScreen");
 
   /* MAIN APP NAVIGATION */
 
+/* HIGHPAY ADS — LOAD THE EARN-DASHBOARD BANNER ONCE */
+let highpayBannerLoaderStarted = false;
+
+function initializeHighPayBanner() {
+  if (highpayBannerLoaderStarted) return;
+  const bannerSlot = document.getElementById(
+    "highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER_300X250"
+  );
+  if (!bannerSlot) return;
+
+  highpayBannerLoaderStarted = true;
+  window.hpa = window.hpa || { q: [] };
+  window.hpa.q.push({
+    zone: "RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER_300X250",
+    serve: "https://highpay-ads.com"
+  });
+
+  const loader = document.createElement("script");
+  loader.async = true;
+  loader.src = "https://cdn.highpay-ads.com/cdn/js/loader.v1.js?rev=7";
+  loader.onerror = function() {
+    console.warn("Highpay Ads banner loader could not be loaded.");
+    highpayBannerLoaderStarted = false;
+  };
+  document.head.appendChild(loader);
+}
+
 const mainNavigation =
   document.getElementById("mainNavigation");
 
@@ -1311,6 +1385,8 @@ emailForm.addEventListener("submit", async function(event) {
 registrationScreen.hidden = true;
 earnScreen.hidden = false;
 referralScreen.hidden = true;
+
+initializeHighPayBanner();
 
 mainNavigation.hidden = false;
 
