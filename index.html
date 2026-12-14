@@ -432,6 +432,15 @@ main[hidden] {
   max-width: 300px;
   min-height: 250px;
 }
+.highpay-banner-slot--468x60 {
+  max-width: 468px;
+  min-height: 60px;
+}
+#highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER-46860_468X60 {
+  width: 100%;
+  max-width: 468px;
+  min-height: 60px;
+}
 
 </style>
 </head>
@@ -658,10 +667,17 @@ main[hidden] {
     </div>
   </section>
 
-  <!-- HIGHPAY ADS POPUNDER ZONE -->
-  <div
-    id="highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-POPUNDER_POPUNDER"
-  ></div>
+  <!-- HIGHPAY ADS 468x60 BANNER -->
+  <section class="highpay-banner-card" aria-label="Advertisement">
+    <div class="highpay-banner-label">Advertisement</div>
+    <div class="highpay-banner-slot highpay-banner-slot--468x60">
+      <div
+        id="highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER-46860_468X60"
+        data-hpa-size="468x60"
+        style="min-height:60px"
+      ></div>
+    </div>
+  </section>
 
   <div class="section-title">
     <h2>Available Claims</h2>
@@ -1099,9 +1115,8 @@ function initializeHighPayBanner() {
     serve: "https://highpay-ads.com"
   });
 
-  // Register the revenue-only Popunder zone using the same Highpay loader.
   window.hpa.q.push({
-    zone: "RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-POPUNDER_POPUNDER",
+    zone: "RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER-46860_468X60",
     serve: "https://highpay-ads.com"
   });
 
