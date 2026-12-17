@@ -903,6 +903,32 @@ main[hidden] {
 /* TELEGRAM */
 const tg = window.Telegram && window.Telegram.WebApp;
 
+function getInstallationId() {
+  const key = "rapidAdsInstallationId";
+  try {
+    let id = localStorage.getItem(key);
+    const valid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (id && valid.test(id)) return id;
+
+    if (crypto && typeof crypto.randomUUID === "function") {
+      id = crypto.randomUUID();
+    } else {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+      id = `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+    }
+    localStorage.setItem(key, id);
+    return id;
+  } catch (error) {
+    throw new Error("Device identification is unavailable. Please enable browser storage and reopen Rapid Ads.");
+  }
+}
+
+const INSTALLATION_ID = getInstallationId();
+
 const TELEGRAM_APP_URL =
   "https://t.me/rapidads_bot?startapp";
 
@@ -943,6 +969,26 @@ if (insideTelegram) {
 
 /* API ENDPOINTS */
 const API_BASE = "https://api.rapidads.name.ng";
+
+async function rapidAdsFetch(url, options = {}) {
+  const requestOptions = { ...options };
+  const headers = new Headers(requestOptions.headers || {});
+  headers.set("Content-Type", "application/json");
+  requestOptions.headers = headers;
+
+  let body = {};
+  if (requestOptions.body) {
+    try {
+      body = JSON.parse(requestOptions.body);
+    } catch (error) {
+      throw new Error("Invalid request data.");
+    }
+  }
+  body.installation_id = INSTALLATION_ID;
+  requestOptions.body = JSON.stringify(body);
+
+  return fetch(url, requestOptions);
+}
 const FAUCETPAY_EMAIL_API = API_BASE + "/faucetpay-email";
 const MONETAG_REGISTER_API = API_BASE + "/monetag-register";
 const MONETAG_COOLDOWN_API = API_BASE + "/monetag-cooldown-start";
@@ -1200,6 +1246,10 @@ function getRegistrationError(result, response) {
 
   const message = rawMessage.toLowerCase();
 
+  if (result?.code === "DEVICE_MISMATCH") {
+    return "🚫 Device protection: " + rawMessage;
+  }
+
   const isDuplicateIp =
     message.includes("ip") &&
     (
@@ -1266,7 +1316,7 @@ async function verifyChannelMembership() {
   channelStatus.className = "form-status";
 
   try {
-    const response = await fetch(CHANNEL_MEMBERSHIP_API, {
+    const response = await rapidAdsFetch(CHANNEL_MEMBERSHIP_API, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({initData: tg.initData})
@@ -1379,7 +1429,7 @@ emailForm.addEventListener("submit", async function(event) {
   emailStatus.className = "form-status";
 
   try {
-    const response = await fetch(FAUCETPAY_EMAIL_API, {
+    const response = await rapidAdsFetch(FAUCETPAY_EMAIL_API, {
       method: "POST",
       headers: {"Content-Type":"application/json"},
       body: JSON.stringify({
@@ -1442,7 +1492,7 @@ showToast("FaucetPay email saved successfully.");
 
 /* GENERIC MONETAG REQUEST */
 async function monetagApiRequest(action, extra = {}) {
-  const response = await fetch(MONETAG_COOLDOWN_API, {
+  const response = await rapidAdsFetch(MONETAG_COOLDOWN_API, {
     method: "POST",
     headers: {"Content-Type":"application/json"},
     body: JSON.stringify({
@@ -1549,7 +1599,7 @@ async function registerMonetagWatch(ymid, reservationToken) {
     throw new Error("Missing ad session details.");
   }
 
-  const response = await fetch(MONETAG_REGISTER_API, {
+  const response = await rapidAdsFetch(MONETAG_REGISTER_API, {
     method: "POST",
     headers: {"Content-Type":"application/json"},
     body: JSON.stringify({
@@ -1570,7 +1620,7 @@ async function registerMonetagWatch(ymid, reservationToken) {
 
 /* PAYMENT STATUS */
 async function getPaymentStatus(ymid) {
-  const response = await fetch(PAYMENT_STATUS_API, {
+  const response = await rapidAdsFetch(PAYMENT_STATUS_API, {
     method: "POST",
     headers: {"Content-Type":"application/json"},
     body: JSON.stringify({
@@ -1744,7 +1794,7 @@ async function loadPaymentHistory() {
   historyList.replaceChildren();
 
   try {
-    const response = await fetch(PAYMENT_HISTORY_API, {
+    const response = await rapidAdsFetch(PAYMENT_HISTORY_API, {
       method: "POST",
       headers: {"Content-Type":"application/json"},
       body: JSON.stringify({initData:tg.initData})
@@ -1862,7 +1912,7 @@ async function loadReferralDashboard() {
   rewardList.replaceChildren();
 
   try {
-    const response = await fetch(REFERRAL_DASHBOARD_API, {
+    const response = await rapidAdsFetch(REFERRAL_DASHBOARD_API, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -2187,7 +2237,7 @@ async function preparePopupSession() {
   popupStatus.textContent = "Preparing your secure Popup claim...";
 
   try {
-    const response = await fetch(MONETAG_POPUP_PREPARE_API, {
+    const response = await rapidAdsFetch(MONETAG_POPUP_PREPARE_API, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({initData: tg.initData})
