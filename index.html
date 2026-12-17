@@ -485,6 +485,16 @@ main[hidden] {
   </div>
   <div class="status">● ONLINE</div>
 </header>
+<section id="adminRecoveryPanel" style="display:none;margin:18px 0;padding:18px;background:#101d25;border:1px solid #21e6a1;border-radius:16px">
+<h2 style="color:#21e6a1">Admin Device Recovery</h2>
+<p>Private administrator recovery tool.</p>
+<label>Test account Telegram ID</label>
+<input id="adminRecoveryTarget" value="8312477202" readonly>
+<label>Recovery reason</label>
+<textarea id="adminRecoveryReason" maxlength="500" rows="3" placeholder="Enter recovery reason"></textarea>
+<button id="adminRecoverySubmit" type="button">REVIEW AND RESET TEST ACCOUNT</button>
+<p id="adminRecoveryStatus" role="status"></p>
+</section>
 
   <nav class="main-navigation" id="mainNavigation" hidden>
   <button
@@ -2528,5 +2538,57 @@ if (dailyBonusButton && dailyBonusStatus) {
   });
 }
   </script>
+<script>
+(function () {
+  const ADMIN_ID = "6694470603";
+  const TARGET_ID = "8312477202";
+  const panel = document.getElementById("adminRecoveryPanel");
+  const button = document.getElementById("adminRecoverySubmit");
+  const reason = document.getElementById("adminRecoveryReason");
+  const status = document.getElementById("adminRecoveryStatus");
+  if (!panel || !button || !reason || !status) return;
+  const userId = String(tg?.initDataUnsafe?.user?.id || "");
+  if (!insideTelegram || userId !== ADMIN_ID) return;
+  panel.style.display = "block";
+  button.addEventListener("click", async function () {
+    const recoveryReason = reason.value.trim();
+    if (!tg?.initData || !INSTALLATION_ID) {
+      status.textContent = "Administrator session unavailable.";
+      return;
+    }
+    if (!recoveryReason || recoveryReason.length > 500) {
+      status.textContent = "Enter a recovery reason (maximum 500 characters).";
+      return;
+    }
+    if (!window.confirm("Reset device binding for test account " + TARGET_ID + "? Your administrator account will not be reset.")) return;
+    button.disabled = true;
+    status.textContent = "Submitting protected recovery request...";
+    try {
+      const response = await fetch(API_BASE + "/admin/device-binding-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData: tg.initData,
+          installation_id: INSTALLATION_ID,
+          target_telegram_id: TARGET_ID,
+          reason: recoveryReason
+        })
+      });
+      const result = await response.json();
+      status.textContent = response.ok && result.ok
+        ? "SUCCESS: " + result.message
+        : "Request rejected (" + response.status + "): " + (result.error || "Unknown error.");
+      if (response.ok && result.ok) {
+        button.textContent = "RESET COMPLETED";
+        reason.disabled = true;
+      } else {
+        button.disabled = false;
+      }
+    } catch (error) {
+      status.textContent = "Network outcome uncertain. Do not retry until the database binding and audit log have been checked.";
+    }
+  });
+})();
+</script>
 </body>
   </html>
