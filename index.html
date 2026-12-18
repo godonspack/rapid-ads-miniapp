@@ -1484,6 +1484,7 @@ emailForm.addEventListener("submit", async function(event) {
   }
 
   const email = emailInput.value.trim().toLowerCase();
+  const submittedTurnstileToken = turnstileToken;
 
   if (!emailInput.validity.valid || !email) {
     emailStatus.textContent = "Please enter a valid email address.";
@@ -1503,13 +1504,24 @@ emailForm.addEventListener("submit", async function(event) {
       body: JSON.stringify({
   initData: tg.initData,
   faucetpay_email: email,
-  turnstile_token: turnstileToken || ""
+  turnstile_token: submittedTurnstileToken || ""
   })
 });
 
     const result = await readResponse(response);
+    if (submittedTurnstileToken) {
+  turnstileToken = "";
+    }
 
     if (!response.ok || result.ok !== true) {
+ if (
+  submittedTurnstileToken &&
+  turnstileWidgetId !== null &&
+  result.code !== "TURNSTILE_REQUIRED"
+) {
+        window.turnstile.reset(turnstileWidgetId);
+        turnstileToken = "";
+            }
      if (result.code === "IP_REGISTRATION_BUSY") {
         emailStatus.textContent =
           "Another registration from this network is in progress. Please wait a few minutes and try again.";
