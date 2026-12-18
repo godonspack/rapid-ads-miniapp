@@ -1510,6 +1510,12 @@ emailForm.addEventListener("submit", async function(event) {
     const result = await readResponse(response);
 
     if (!response.ok || result.ok !== true) {
+     if (result.code === "IP_REGISTRATION_BUSY") {
+        emailStatus.textContent =
+          "Another registration from this network is in progress. Please wait a few minutes and try again.";
+        emailStatus.className = "form-status error";
+        return;
+  }
       if (result.code === "TURNSTILE_REQUIRED") {
     showTurnstileChallenge();
     emailStatus.textContent =
