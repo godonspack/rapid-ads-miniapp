@@ -1421,6 +1421,58 @@ async function initializeInAppInterstitial() {
   }
 }
 
+let turnstileWidgetId = null;
+let turnstileToken = "";
+
+function showTurnstileChallenge() {
+  const container = document.getElementById("turnstileContainer");
+  const status = document.getElementById("turnstileStatus");
+
+  container.hidden = false;
+  status.textContent = "Complete the security verification to continue.";
+  status.className = "form-status";
+
+  if (!window.turnstile) {
+    status.textContent = "Security verification is loading. Please try again.";
+    status.className = "form-status error";
+    return false;
+  }
+
+  if (turnstileWidgetId !== null) {
+    window.turnstile.reset(turnstileWidgetId);
+    turnstileToken = "";
+    return true;
+  }
+
+  turnstileWidgetId = window.turnstile.render(
+    "#turnstileWidget",
+    {
+      sitekey: TURNSTILE_SITE_KEY,
+      action: "rapid_ads_registration",
+
+      callback: function(token) {
+        turnstileToken = token;
+        status.textContent = "Verification completed. You can continue.";
+        status.className = "form-status";
+      },
+
+      "expired-callback": function() {
+        turnstileToken = "";
+        status.textContent = "Verification expired. Please verify again.";
+        status.className = "form-status error";
+      },
+
+      "error-callback": function() {
+        turnstileToken = "";
+        status.textContent = "Verification failed to load. Please try again.";
+        status.className = "form-status error";
+      }
+    }
+  );
+
+  return true;
+  }
+
 /* FAUCETPAY EMAIL REGISTRATION */
 emailForm.addEventListener("submit", async function(event) {
   event.preventDefault();
@@ -1449,14 +1501,22 @@ emailForm.addEventListener("submit", async function(event) {
       method: "POST",
       headers: {"Content-Type":"application/json"},
       body: JSON.stringify({
-        initData: tg.initData,
-        faucetpay_email: email
-      })
-    });
+  initData: tg.initData,
+  faucetpay_email: email,
+  turnstile_token: turnstileToken || ""
+  })
+});
 
     const result = await readResponse(response);
 
     if (!response.ok || result.ok !== true) {
+      if (result.code === "TURNSTILE_REQUIRED") {
+    showTurnstileChallenge();
+    emailStatus.textContent =
+      "Additional security verification is required. Complete the challenge below, then tap CONTINUE TO EARN again.";
+    emailStatus.className = "form-status";
+    return;
+        }
       const friendlyError = getRegistrationError(result, response);
       const blocked = friendlyError.startsWith("🚫");
 
