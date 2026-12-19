@@ -2709,12 +2709,15 @@ if (dailyBonusButton && dailyBonusStatus) {
     const u=d.users||{}, sec=d.security||{}, m=d.monetag||{}, p=d.payments||{}, t=d.tbcads||{}, r=d.referrals||{}, f=d.finance||{};
     const revenue=(m.revenue||[]).reduce((sum,x)=>sum+Number(x.revenue||0),0);
     const revCurrency=(m.revenue||[])[0]?.currency||"USD";
-    const paid=(f.combined_paid_totals||[]).reduce((sum,x)=>sum+Number(x.amount_units||0),0);
-    const paidCurrency=(f.combined_paid_totals||[])[0]?.currency||"USDT";
+    const paidUsdtUnits=(f.combined_paid_totals||[])
+      .filter(x=>String(x.currency||"").toUpperCase()==="USDT")
+      .reduce((sum,x)=>sum+Number(x.amount_units||0),0);
+    const paidUsdt=paidUsdtUnits/100000000;
+    const estimatedNet=revenue-paidUsdt;
     let html=`<h3 style="color:#21e6a1">Business overview</h3>${countCards([
-      ["Registered users",u.total_users||0],["Registrations today",u.registrations_today||0],["Registrations · 7 days",u.registrations_last_7_days||0],["Active device bindings",sec.active_device_bindings||0],["Monetag ad revenue",`${revenue.toFixed(6)} ${revCurrency}`],["Total paid out",money(paid,paidCurrency)],["Operating expenses",f.operating_expenses?.tracked?"Tracked":"Not configured"],["Net profit",f.net_profit?.available?"Available":"Unavailable"]
+      ["Registered users",u.total_users||0],["Registrations today",u.registrations_today||0],["Registrations · 7 days",u.registrations_last_7_days||0],["Active device bindings",sec.active_device_bindings||0],["Monetag ad revenue",`${revenue.toFixed(6)} ${revCurrency}`],["Total paid out",money(paidUsdtUnits,"USDT")],["Estimated net profit",`${estimatedNet.toFixed(6)} USD`]
     ])}`;
-    html+=`<p style="color:#a9c1b8">Profit is unavailable until operating expenses are recorded. Payouts are costs, not advertising revenue. Only Monetag revenue is included.</p>`;
+    html+=`<p style="color:#a9c1b8">Estimated net profit = Monetag advertising revenue minus successful user payouts. For this estimate, 1 USDT is treated as 1 USD. Operating expenses are excluded, and actual USDT market value may vary slightly. Only Monetag revenue is included.</p>`;
     html+=rowsTable("Registration security",[{...sec}],Object.keys(sec).map(k=>({label:k.replaceAll("_"," "),value:x=>x[k]})));
     html+=rowsTable("Monetag session statuses",m.sessions,[{label:"Status",value:x=>x.status},{label:"Sessions",value:x=>x.session_count},{label:"Reward units",value:x=>x.reward_units},{label:"Reward (USDT)",value:x=>money(x.reward_units)}]);
     html+=rowsTable("All payment statuses",p.all_statuses,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Payments",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
