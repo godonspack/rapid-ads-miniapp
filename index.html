@@ -490,29 +490,30 @@ main[hidden] {
 <h2 style="color:#21e6a1">Admin Device Recovery</h2>
 <p>Private administrator recovery tool.</p>
 <label>Test account Telegram ID</label>
-<input id="adminRecoveryTarget" value="8312477202" readonly>
+<input id="adminRecoveryTarget" type="text" inputmode="numeric" autocomplete="off" value="8312477202" maxlength="20" pattern="[1-9][0-9]{0,19}" required>
 <label>Recovery reason</label>
 <textarea id="adminRecoveryReason" maxlength="500" rows="3" placeholder="Enter recovery reason"></textarea>
 <button id="adminRecoverySubmit" type="button">REVIEW AND RESET TEST ACCOUNT</button>
 <p id="adminRecoveryStatus" role="status"></p>
 </section>
 
-<section id="adminDashboardPanel" style="display:none;margin:18px 0;padding:18px;background:#101d25;border:1px solid #21e6a1;border-radius:16px;color:#e8f4f0">
-  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
-    <h2 style="color:#21e6a1;margin:0">Rapid Ads Admin Control Center 🚀</h2>
-    <button id="adminDashboardToggle" type="button" class="secondary-button">OPEN DASHBOARD</button>
-  </div>
-  <div id="adminDashboardContent" hidden>
-    <p style="color:#a9c1b8">Private, read-only monitoring. Monetag is the only advertising revenue source included.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
-      <button id="adminDashboardRefresh" type="button" class="main-button">REFRESH DATA</button>
-      <label class="secondary-button" for="monetagCsvFile" style="display:inline-flex;align-items:center;cursor:pointer">IMPORT MONETAG CSV</label>
-      <input id="monetagCsvFile" type="file" hidden>
-    </div>
-    <p id="adminDashboardStatus" role="status" aria-live="polite">Dashboard has not been loaded.</p>
-    <div id="adminDashboardData"></div>
-  </div>
-</section>
+  <nav class="main-navigation" id="mainNavigation" hidden>
+  <button
+    class="nav-button active"
+    id="earnNavButton"
+    type="button"
+  >
+    📺 EARN
+  </button>
+
+  <button
+    class="nav-button"
+    id="referralNavButton"
+    type="button"
+  >
+    🤝 REFERRALS
+  </button>
+  </nav>
 
 <main id="channelGateScreen" hidden>
   <section class="hero">
@@ -824,7 +825,7 @@ main[hidden] {
 
     <p>
       Earn 0.001 USDT for every referred user who
-      completes the required 3 verified Monetag ads.
+      completes the required 5 verified Monetag ads.
     </p>
 
     <input
@@ -2061,7 +2062,7 @@ const referrals = allReferrals.slice(0, 10);
         const progress = document.createElement("div");
         progress.textContent =
           "Verified Monetag ads: " +
-          referral.completion_count + "/3";
+          referral.completion_count + "/5";
 
         const status = document.createElement("div");
         status.textContent =
@@ -2624,17 +2625,27 @@ if (dailyBonusButton && dailyBonusStatus) {
 <script>
 (function () {
   const ADMIN_ID = "6694470603";
-  const TARGET_ID = "8312477202";
   const panel = document.getElementById("adminRecoveryPanel");
   const button = document.getElementById("adminRecoverySubmit");
+  const target = document.getElementById("adminRecoveryTarget");
   const reason = document.getElementById("adminRecoveryReason");
   const status = document.getElementById("adminRecoveryStatus");
-  if (!panel || !button || !reason || !status) return;
+  if (!panel || !button || !target || !reason || !status) return;
   const userId = String(tg?.initDataUnsafe?.user?.id || "");
   if (!insideTelegram || userId !== ADMIN_ID) return;
   panel.style.display = "block";
   button.addEventListener("click", async function () {
+    const targetId = target.value.trim();
     const recoveryReason = reason.value.trim();
+    if (!/^[1-9]\d{0,19}$/.test(targetId) || !Number.isSafeInteger(Number(targetId))) {
+      status.textContent = "Enter a valid numeric Telegram ID.";
+      target.focus();
+      return;
+    }
+    if (targetId === ADMIN_ID) {
+      status.textContent = "You cannot reset your own administrator account from this tool.";
+      return;
+    }
     if (!tg?.initData || !INSTALLATION_ID) {
       status.textContent = "Administrator session unavailable.";
       return;
@@ -2643,7 +2654,7 @@ if (dailyBonusButton && dailyBonusStatus) {
       status.textContent = "Enter a recovery reason (maximum 500 characters).";
       return;
     }
-    if (!window.confirm("Reset device binding for test account " + TARGET_ID + "? Your administrator account will not be reset.")) return;
+    if (!window.confirm("Reset device binding for Telegram account " + targetId + "? Your administrator account will not be reset.")) return;
     button.disabled = true;
     status.textContent = "Submitting protected recovery request...";
     try {
@@ -2653,7 +2664,7 @@ if (dailyBonusButton && dailyBonusStatus) {
         body: JSON.stringify({
           initData: tg.initData,
           installation_id: INSTALLATION_ID,
-          target_telegram_id: TARGET_ID,
+          target_telegram_id: targetId,
           reason: recoveryReason
         })
       });
@@ -2663,6 +2674,7 @@ if (dailyBonusButton && dailyBonusStatus) {
         : "Request rejected (" + response.status + "): " + (result.error || "Unknown error.");
       if (response.ok && result.ok) {
         button.textContent = "RESET COMPLETED";
+        target.disabled = true;
         reason.disabled = true;
       } else {
         button.disabled = false;
@@ -2673,88 +2685,5 @@ if (dailyBonusButton && dailyBonusStatus) {
   });
 })();
 </script>
-
-<script>
-(function () {
-  "use strict";
-  const ADMIN_ID = "6694470603";
-  const userId = String(tg?.initDataUnsafe?.user?.id || "");
-  const panel = document.getElementById("adminDashboardPanel");
-  const toggle = document.getElementById("adminDashboardToggle");
-  const content = document.getElementById("adminDashboardContent");
-  const refresh = document.getElementById("adminDashboardRefresh");
-  const status = document.getElementById("adminDashboardStatus");
-  const output = document.getElementById("adminDashboardData");
-  const csvInput = document.getElementById("monetagCsvFile");
-  if (!panel || !toggle || !content || !refresh || !status || !output || !csvInput) return;
-  if (!insideTelegram || userId !== ADMIN_ID) return;
-  panel.style.display = "block";
-
-  const esc = value => String(value ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const money = (units, currency="USDT") => `${(Number(units || 0) / 100000000).toFixed(8)} ${esc(currency)}`;
-  const rowsTable = (title, rows, columns) => {
-    const list = Array.isArray(rows) ? rows : [];
-    return `<h3 style="color:#21e6a1;margin:20px 0 8px">${esc(title)}</h3>` + (list.length ? `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr>${columns.map(c=>`<th style="text-align:left;padding:8px;border-bottom:1px solid #345">${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${list.map(row=>`<tr>${columns.map(c=>`<td style="padding:8px;border-bottom:1px solid #243b3a">${esc(c.value(row))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<p style="color:#a9c1b8">No records available.</p>`);
-  };
-  const countCards = items => `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px">${items.map(([label,value])=>`<div style="background:#172a2b;border:1px solid #294b43;border-radius:12px;padding:12px"><small style="color:#a9c1b8">${esc(label)}</small><div style="font-size:19px;font-weight:700;margin-top:5px">${esc(value)}</div></div>`).join("")}</div>`;
-
-  async function post(path, body) {
-    const response = await fetch(API_BASE + path, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,initData:tg.initData,installation_id:INSTALLATION_ID})});
-    let result;
-    try { result = await response.json(); } catch { throw new Error("The server returned an invalid response."); }
-    if (!response.ok || result.ok !== true) throw new Error(result.error || `Request failed (${response.status}).`);
-    return result;
-  }
-  function render(d) {
-    const u=d.users||{}, sec=d.security||{}, m=d.monetag||{}, p=d.payments||{}, t=d.tbcads||{}, r=d.referrals||{}, f=d.finance||{};
-    const revenue=(m.revenue||[]).reduce((sum,x)=>sum+Number(x.revenue||0),0);
-    const revCurrency=(m.revenue||[])[0]?.currency||"USD";
-    const paidUsdtUnits=(f.combined_paid_totals||[])
-      .filter(x=>String(x.currency||"").toUpperCase()==="USDT")
-      .reduce((sum,x)=>sum+Number(x.amount_units||0),0);
-    const paidUsdt=paidUsdtUnits/100000000;
-    const estimatedNet=revenue-paidUsdt;
-    let html=`<h3 style="color:#21e6a1">Business overview</h3>${countCards([
-      ["Registered users",u.total_users||0],["Registrations today",u.registrations_today||0],["Registrations · 7 days",u.registrations_last_7_days||0],["Active device bindings",sec.active_device_bindings||0],["Monetag ad revenue",`${revenue.toFixed(6)} ${revCurrency}`],["Total paid out",money(paidUsdtUnits,"USDT")],["Estimated net profit",`${estimatedNet.toFixed(6)} USD`]
-    ])}`;
-    html+=`<p style="color:#a9c1b8">Estimated net profit = Monetag advertising revenue minus successful user payouts. For this estimate, 1 USDT is treated as 1 USD. Operating expenses are excluded, and actual USDT market value may vary slightly. Only Monetag revenue is included.</p>`;
-    html+=rowsTable("Registration security",[{...sec}],Object.keys(sec).map(k=>({label:k.replaceAll("_"," "),value:x=>x[k]})));
-    html+=rowsTable("Monetag session statuses",m.sessions,[{label:"Status",value:x=>x.status},{label:"Sessions",value:x=>x.session_count},{label:"Reward units",value:x=>x.reward_units},{label:"Reward (USDT)",value:x=>money(x.reward_units)}]);
-    html+=rowsTable("All payment statuses",p.all_statuses,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Payments",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
-    html+=rowsTable("Monetag payouts",m.payouts,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Payments",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
-    html+=rowsTable("TBCAds Daily Bonus payouts",t.payouts,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Claims",value:x=>x.claim_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
-    html+=rowsTable("Referral activity",[{...(r.statistics||{})}],Object.keys(r.statistics||{}).map(k=>({label:k.replaceAll("_"," "),value:x=>x[k]})));
-    html+=rowsTable("Referral rewards",r.payouts,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Rewards",value:x=>x.reward_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
-    html+=rowsTable("Monetag revenue by month",m.monthly_revenue,[{label:"Month",value:x=>x.month},{label:"Currency",value:x=>x.currency},{label:"Impressions",value:x=>x.impressions},{label:"Revenue",value:x=>`${Number(x.revenue||0).toFixed(6)} ${x.currency}`}]);
-    html+=rowsTable("Monthly combined payouts",f.monthly_payouts,[{label:"Month",value:x=>x.month},{label:"Currency",value:x=>x.currency},{label:"Transactions",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
-    html+=rowsTable("Daily payout breakdown",f.daily_payouts,[{label:"Date",value:x=>x.day},{label:"Category",value:x=>x.category},{label:"Currency",value:x=>x.currency},{label:"Transactions",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
-    html+=rowsTable("Monetag revenue import coverage",m.revenue,[{label:"Currency",value:x=>x.currency},{label:"Reporting days",value:x=>x.reporting_days},{label:"Impressions",value:x=>x.impressions},{label:"Revenue",value:x=>`${Number(x.revenue||0).toFixed(6)} ${x.currency}`},{label:"First date",value:x=>x.first_report_date},{label:"Last date",value:x=>x.last_report_date}]);
-    output.innerHTML=html;
-  }
-  async function loadDashboard() {
-    if (!tg?.initData || !INSTALLATION_ID) { status.textContent="Administrator Telegram session unavailable."; return; }
-    refresh.disabled=true; status.textContent="Loading protected dashboard data...";
-    try { const result=await post("/admin/dashboard",{}); render(result.dashboard||{}); status.textContent=`Dashboard updated · ${new Date().toLocaleString()}`; }
-    catch(error) { status.textContent=error.message||"Unable to load dashboard."; }
-    finally { refresh.disabled=false; }
-  }
-  toggle.addEventListener("click",async()=>{content.hidden=!content.hidden;toggle.textContent=content.hidden?"OPEN DASHBOARD":"CLOSE DASHBOARD";if(!content.hidden) await loadDashboard();});
-  refresh.addEventListener("click",loadDashboard);
-  csvInput.addEventListener("change",async()=>{
-    const file=csvInput.files?.[0]; if(!file)return;
-    if(!/\.csv$/i.test(file.name)){status.textContent="Please select a file ending in .csv.";csvInput.value="";return;}
-    if(file.size>1024*1024){status.textContent="CSV exceeds the 1 MB limit.";csvInput.value="";return;}
-    status.textContent="Reading Monetag CSV...";
-    try {
-      const csv=await file.text();
-      const result=await post("/admin/monetag-revenue-import",{csv});
-      status.textContent=`Import successful. ${result.imported_records ?? "CSV rows"} imported. Refreshing dashboard...`;
-      await loadDashboard();
-    } catch(error) { status.textContent=error.message||"CSV import failed."; }
-    finally { csvInput.value=""; }
-  });
-})();
-</script>
-
 </body>
   </html>
