@@ -507,7 +507,7 @@ main[hidden] {
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
       <button id="adminDashboardRefresh" type="button" class="main-button">REFRESH DATA</button>
       <label class="secondary-button" for="monetagCsvFile" style="display:inline-flex;align-items:center;cursor:pointer">IMPORT MONETAG CSV</label>
-      <input id="monetagCsvFile" type="file" accept=".csv,text/csv" hidden>
+      <input id="monetagCsvFile" type="file" hidden>
     </div>
     <p id="adminDashboardStatus" role="status" aria-live="polite">Dashboard has not been loaded.</p>
     <div id="adminDashboardData"></div>
@@ -2739,6 +2739,7 @@ if (dailyBonusButton && dailyBonusStatus) {
   refresh.addEventListener("click",loadDashboard);
   csvInput.addEventListener("change",async()=>{
     const file=csvInput.files?.[0]; if(!file)return;
+    if(!/\.csv$/i.test(file.name)){status.textContent="Please select a file ending in .csv.";csvInput.value="";return;}
     if(file.size>1024*1024){status.textContent="CSV exceeds the 1 MB limit.";csvInput.value="";return;}
     status.textContent="Reading Monetag CSV...";
     try {
