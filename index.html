@@ -887,7 +887,11 @@ main[hidden] {
   <div id="offerwallStatus" class="detail" style="margin-top:12px;text-align:center;line-height:1.6" aria-live="polite">
     Complete eligible offers. Rewards remain pending until Rapid Ads receives the provider funds.
   </div>
-  <div id="offerwallHistory" style="margin-top:12px"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
+    <strong style="font-size:12px;color:#f5d66c">Recent Offerwall Rewards</strong>
+    <button id="offerwallRefreshHistory" type="button" style="border:1px solid rgba(245,214,108,.28);background:#172131;color:#f5d66c;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:800">↻ REFRESH</button>
+  </div>
+  <div id="offerwallHistory" style="margin-top:8px" aria-live="polite"><p style="color:#8c9bb0;font-size:11px;margin:0">Loading your Offerwall rewards...</p></div>
 </section>
 
 
@@ -2937,10 +2941,11 @@ if (dailyBonusButton && dailyBonusStatus) {
   const button = document.getElementById("offerwallOpenButton");
   const status = document.getElementById("offerwallStatus");
   const historyBox = document.getElementById("offerwallHistory");
+  const refreshHistory = document.getElementById("offerwallRefreshHistory");
   const modal = document.getElementById("offerwallModal");
   const frame = document.getElementById("offerwallFrame");
   const close = document.getElementById("offerwallCloseButton");
-  if (!button || !status || !historyBox || !modal || !frame || !close) return;
+  if (!button || !status || !historyBox || !refreshHistory || !modal || !frame || !close) return;
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const apiPost = async path => {
@@ -2964,21 +2969,30 @@ if (dailyBonusButton && dailyBonusStatus) {
       const result = await apiPost("/offerwall-history");
       const rows = Array.isArray(result.conversions) ? result.conversions : [];
       if (!rows.length) {
-        historyBox.innerHTML = '<p style="color:#8c9bb0;font-size:11px;margin:0">No Offerwall conversions yet.</p>';
+        historyBox.innerHTML = '<p style="color:#8c9bb0;font-size:11px;margin:0">No approved Offerwall rewards yet. Rewards appear here only after a valid provider postback.</p>';
         return;
       }
-      historyBox.innerHTML = '<div style="border-top:1px solid rgba(255,255,255,.08);padding-top:10px"><strong style="font-size:12px">Recent Offerwall rewards</strong>' + rows.map(row => {
+      historyBox.innerHTML = rows.map(row => {
         const points = Number(row.points_scaled || 0) / 10000;
         const usdt = Number(row.reward_units || 0) / 100000000;
-        const reversed = row.provider_status === "REVERSED";
-        const label = reversed ? "REVERSED" : "PENDING PROVIDER FUNDS";
-        const color = reversed ? "#ff8a8a" : "#f5d66c";
-        return `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px"><span>${points.toLocaleString(undefined,{maximumFractionDigits:4})} Points<br><small style="color:${color}">${label}</small></span><strong style="white-space:nowrap">${usdt.toFixed(8)} USDT</strong></div>`;
-      }).join("") + '</div>';
+        const provider = String(row.provider_status || "").toUpperCase();
+        const settlement = String(row.settlement_status || "").toUpperCase();
+        const reversed = provider === "REVERSED" || settlement === "REVERSED" || settlement === "REVERSAL_AFTER_SETTLEMENT";
+        const settled = settlement === "FUNDS_RECEIVED" || settlement === "SETTLED" || settlement === "PAID";
+        const label = reversed ? (settlement === "REVERSAL_AFTER_SETTLEMENT" ? "REVERSED AFTER SETTLEMENT" : "REVERSED") : settled ? "PROVIDER FUNDS RECEIVED" : "PENDING PROVIDER FUNDS";
+        const color = reversed ? "#ff8a8a" : settled ? "#21e6a1" : "#f5d66c";
+        return `<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px"><span>${points.toLocaleString(undefined,{maximumFractionDigits:4})} Points<br><small style="color:${color}">${label}</small></span><strong style="white-space:nowrap">${usdt.toFixed(8)} USDT</strong></div>`;
+      }).join("");
     } catch (error) {
-      historyBox.innerHTML = '<p style="color:#8c9bb0;font-size:11px;margin:0">Offerwall history will appear here when available.</p>';
+      historyBox.innerHTML = '<p style="color:#ff9b9b;font-size:11px;margin:0">Unable to load Offerwall history. Tap REFRESH to try again.</p>';
     }
   }
+
+  refreshHistory.addEventListener("click", loadHistory);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") loadHistory();
+  });
+  window.addEventListener("focus", loadHistory);
 
   button.addEventListener("click", async () => {
     if (!insideTelegram || !tg?.initData) {
@@ -3019,7 +3033,8 @@ if (dailyBonusButton && dailyBonusStatus) {
     loadHistory();
   });
 
-  // History is fetched after the user opens/closes the offerwall, not on app startup.
+  // Load verified rewards immediately and refresh again when the user returns.
+  loadHistory();
 })();
 </script>
 
