@@ -443,6 +443,84 @@ main[hidden] {
   min-height: 60px;
 }
 
+
+
+/* Responsive two-column earning cards */
+.earning-card-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-items:stretch;
+}
+.earning-card-grid > .network-card{
+  min-width:0;
+  height:100%;
+  margin:0;
+  padding:13px;
+  display:flex;
+  flex-direction:column;
+}
+.earning-card-grid > .network-card--daily{
+  grid-column:1 / -1;
+}
+.earning-card-grid > .section-title,
+.earning-card-grid > .highpay-banner-card{
+  grid-column:1 / -1;
+}
+.earning-card-grid .network-top{
+  align-items:flex-start;
+  gap:9px;
+  flex-wrap:wrap;
+}
+.earning-card-grid .network-icon{
+  width:39px;
+  height:39px;
+  border-radius:12px;
+  font-size:20px;
+}
+.earning-card-grid .network-info{
+  flex:1 1 calc(100% - 50px);
+}
+.earning-card-grid .network-info h3{font-size:13px;line-height:1.3}
+.earning-card-grid .network-info p{font-size:10px;line-height:1.45}
+.earning-card-grid .badge{font-size:9px;padding:4px 7px}
+.earning-card-grid .network-details{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 8px;
+  margin-top:12px;
+  padding-top:11px;
+}
+.earning-card-grid .network-card--daily .network-details{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.earning-card-grid .detail{font-size:9px;line-height:1.4;overflow-wrap:anywhere}
+.earning-card-grid .detail strong{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.earning-card-grid .main-button{
+  margin-top:auto;
+  padding:12px 8px;
+  min-height:43px;
+  font-size:11px;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+.earning-card-grid .network-card > .detail[aria-live="polite"]{
+  font-size:9px;
+  line-height:1.45;
+  margin-top:9px !important;
+}
+.earning-card-grid #offerwallHistory{font-size:10px}
+@media (max-width:350px){
+  .earning-card-grid{gap:8px}
+  .earning-card-grid > .network-card{padding:10px}
+  .earning-card-grid .network-top{gap:7px}
+  .earning-card-grid .network-icon{width:34px;height:34px;font-size:18px}
+  .earning-card-grid .network-info{flex-basis:calc(100% - 42px)}
+  .earning-card-grid .network-info h3{font-size:12px}
+  .earning-card-grid .network-details{grid-template-columns:1fr;gap:7px}
+  .earning-card-grid .network-card--daily .network-details{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
 </style>
 </head>
 
@@ -658,8 +736,9 @@ main[hidden] {
 
 <main id="earnScreen" hidden>
 
+<div class="earning-card-grid" id="earningCardGrid">
   <!-- DAILY BONUS -->
-<section class="network-card">
+<section class="network-card network-card--daily" id="dailyBonusCard">
   <div class="network-top">
     <div class="network-icon">🎁</div>
     <div class="network-info">
@@ -756,31 +835,6 @@ main[hidden] {
     </div>
   </section>
 
-    <!-- OFFERWALL.GG REWARDS -->
-<section class="network-card" id="offerwallCard" style="border-color:rgba(239,197,63,.28)">
-  <div class="network-top">
-    <div class="network-icon">🎁</div>
-    <div class="network-info">
-      <h3>Offerwall Rewards</h3>
-      <p>Complete surveys, app offers and other tasks to earn Points.</p>
-    </div>
-    <div class="badge" style="color:#EFC53F;border-color:rgba(239,197,63,.3)">NEW</div>
-  </div>
-  <div class="network-details">
-    <div class="detail">Reward currency<strong>Points → USDT</strong></div>
-    <div class="detail">Payment<strong>FaucetPay</strong></div>
-    <div class="detail">Availability<strong>By country</strong></div>
-  </div>
-  <button class="main-button" id="offerwallOpenButton" type="button" style="background:linear-gradient(135deg,#f5d66c,#d9a92b)">
-    🎁 OPEN OFFERWALL
-  </button>
-  <div id="offerwallStatus" class="detail" style="margin-top:12px;text-align:center;line-height:1.6" aria-live="polite">
-    Complete eligible offers. Rewards remain pending until Rapid Ads receives the provider funds.
-  </div>
-  <div id="offerwallHistory" style="margin-top:12px"></div>
-</section>
-
-
   <!-- LITEBITS REWARDED ADS -->
 <section class="network-card network-card--litebits">
   <div class="network-top">
@@ -808,6 +862,32 @@ main[hidden] {
        aria-live="polite">
     Ready to watch a LiteBits advertisement.
   </div>
+</section>
+
+</div><!-- /earning-card-grid -->
+
+    <!-- OFFERWALL.GG REWARDS -->
+<section class="network-card" id="offerwallCard" style="border-color:rgba(239,197,63,.28)">
+  <div class="network-top">
+    <div class="network-icon">🎁</div>
+    <div class="network-info">
+      <h3>Offerwall Rewards</h3>
+      <p>Complete surveys, app offers and other tasks to earn Points.</p>
+    </div>
+    <div class="badge" style="color:#EFC53F;border-color:rgba(239,197,63,.3)">NEW</div>
+  </div>
+  <div class="network-details">
+    <div class="detail">Reward currency<strong>Points → USDT</strong></div>
+    <div class="detail">Payment<strong>FaucetPay</strong></div>
+    <div class="detail">Availability<strong>By country</strong></div>
+  </div>
+  <button class="main-button" id="offerwallOpenButton" type="button" style="background:linear-gradient(135deg,#f5d66c,#d9a92b)">
+    🎁 OPEN OFFERWALL
+  </button>
+  <div id="offerwallStatus" class="detail" style="margin-top:12px;text-align:center;line-height:1.6" aria-live="polite">
+    Complete eligible offers. Rewards remain pending until Rapid Ads receives the provider funds.
+  </div>
+  <div id="offerwallHistory" style="margin-top:12px"></div>
 </section>
 
   <div class="notice">
