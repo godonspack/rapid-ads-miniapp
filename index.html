@@ -460,7 +460,8 @@ main[hidden] {
   display:flex;
   flex-direction:column;
 }
-.earning-card-grid > .network-card--daily{
+.earning-card-grid > .network-card--daily,
+.earning-card-grid > .network-card--litebits{
   grid-column:1 / -1;
 }
 .earning-card-grid > .section-title,
@@ -483,6 +484,8 @@ main[hidden] {
 }
 .earning-card-grid .network-info h3{font-size:13px;line-height:1.3}
 .earning-card-grid .network-info p{font-size:10px;line-height:1.45}
+.earning-card-grid > .network-card--interstitial .network-info p,
+.earning-card-grid > .network-card--popup .network-info p{display:none}
 .earning-card-grid .badge{font-size:9px;padding:4px 7px}
 .earning-card-grid .network-details{
   display:grid;
@@ -491,7 +494,8 @@ main[hidden] {
   margin-top:12px;
   padding-top:11px;
 }
-.earning-card-grid .network-card--daily .network-details{
+.earning-card-grid .network-card--daily .network-details,
+.earning-card-grid .network-card--litebits .network-details{
   grid-template-columns:repeat(3,minmax(0,1fr));
 }
 .earning-card-grid .detail{font-size:9px;line-height:1.4;overflow-wrap:anywhere}
@@ -518,7 +522,8 @@ main[hidden] {
   .earning-card-grid .network-info{flex-basis:calc(100% - 42px)}
   .earning-card-grid .network-info h3{font-size:12px}
   .earning-card-grid .network-details{grid-template-columns:1fr;gap:7px}
-  .earning-card-grid .network-card--daily .network-details{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .earning-card-grid .network-card--daily .network-details,
+  .earning-card-grid .network-card--litebits .network-details{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
 </style>
@@ -788,10 +793,8 @@ main[hidden] {
     <div class="network-top">
       <div class="network-icon">📺</div>
       <div class="network-info">
-        <h3>Claim 0.0003 USDT</h3>
-        <p>Watch the full Interstitial advertisement</p>
+        <h3>Interstitial</h3>
       </div>
-      <div class="badge">0.0003 USDT</div>
     </div>
 
     <div class="network-details">
@@ -814,10 +817,8 @@ main[hidden] {
     <div class="network-top">
       <div class="network-icon">🪟</div>
       <div class="network-info">
-        <h3>Claim 0.0002 USDT</h3>
-        <p>Watch the full Popup advertisement</p>
+        <h3>Popup</h3>
       </div>
-      <div class="badge">0.0002 USDT</div>
     </div>
 
     <div class="network-details">
@@ -840,16 +841,15 @@ main[hidden] {
   <div class="network-top">
     <div class="network-icon">🎁</div>
     <div class="network-info">
-      <h3>LiteBits Rewarded Ads</h3>
-      <p>Watch verified advertisements and qualify for a USDT reward.</p>
+      <h3>LiteBits</h3>
     </div>
     <div class="badge">ACTIVE</div>
   </div>
 
   <div class="network-details">
     <div class="detail">Reward<strong>0.0001 USDT</strong></div>
-    <div class="detail">Minimum view<strong>8 seconds</strong></div>
-    <div class="detail">Daily limit<strong>20 views</strong></div>
+    <div class="detail">View<strong>8 seconds</strong></div>
+    <div class="detail">Daily limit<strong>20</strong></div>
   </div>
 
   <button class="main-button" id="litebitsWatchButton" type="button">
@@ -860,7 +860,7 @@ main[hidden] {
        class="detail"
        style="margin-top:12px;text-align:center;"
        aria-live="polite">
-    Ready to watch a LiteBits advertisement.
+    Ready to watch.
   </div>
 </section>
 
