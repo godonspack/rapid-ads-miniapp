@@ -889,7 +889,7 @@ main[hidden] {
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
     <strong style="font-size:12px;color:#f5d66c">Recent Offerwall Rewards</strong>
-    <button id="offerwallRefreshHistory" type="button" style="border:1px solid rgba(245,214,108,.28);background:#172131;color:#f5d66c;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:800">↻ REFRESH</button>
+    <button id="offerwallRefreshHistory" type="button" style="position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;cursor:pointer;border:1px solid rgba(245,214,108,.28);background:#172131;color:#f5d66c;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:800">↻ REFRESH</button>
   </div>
   <div id="offerwallHistory" style="margin-top:8px" aria-live="polite"><p style="color:#8c9bb0;font-size:11px;margin:0">Loading your Offerwall rewards...</p></div>
 </section>
@@ -2988,7 +2988,13 @@ if (dailyBonusButton && dailyBonusStatus) {
     }
   }
 
-  refreshHistory.addEventListener("click", loadHistory);
+  // Expose a direct refresh handler as a fallback for Telegram WebView taps.
+  window.refreshOfferwallHistory = loadHistory;
+  refreshHistory.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    loadHistory();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") loadHistory();
   });
