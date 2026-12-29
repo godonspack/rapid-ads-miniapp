@@ -756,6 +756,31 @@ main[hidden] {
     </div>
   </section>
 
+    <!-- OFFERWALL.GG REWARDS -->
+<section class="network-card" id="offerwallCard" style="border-color:rgba(239,197,63,.28)">
+  <div class="network-top">
+    <div class="network-icon">🎁</div>
+    <div class="network-info">
+      <h3>Offerwall Rewards</h3>
+      <p>Complete surveys, app offers and other tasks to earn Points.</p>
+    </div>
+    <div class="badge" style="color:#EFC53F;border-color:rgba(239,197,63,.3)">NEW</div>
+  </div>
+  <div class="network-details">
+    <div class="detail">Reward currency<strong>Points → USDT</strong></div>
+    <div class="detail">Payment<strong>FaucetPay</strong></div>
+    <div class="detail">Availability<strong>By country</strong></div>
+  </div>
+  <button class="main-button" id="offerwallOpenButton" type="button" style="background:linear-gradient(135deg,#f5d66c,#d9a92b)">
+    🎁 OPEN OFFERWALL
+  </button>
+  <div id="offerwallStatus" class="detail" style="margin-top:12px;text-align:center;line-height:1.6" aria-live="polite">
+    Complete eligible offers. Rewards remain pending until Rapid Ads receives the provider funds.
+  </div>
+  <div id="offerwallHistory" style="margin-top:12px"></div>
+</section>
+
+
   <!-- LITEBITS REWARDED ADS -->
 <section class="network-card network-card--litebits">
   <div class="network-top">
@@ -818,6 +843,16 @@ main[hidden] {
 
   <div class="footer">Rapid Ads • Earn responsibly</div>
 </main>
+
+  <!-- OFFERWALL FULL-SCREEN VIEW -->
+<div id="offerwallModal" hidden style="position:fixed;inset:0;z-index:99999;background:#080d16;display:none;flex-direction:column">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#111a28;border-bottom:1px solid rgba(255,255,255,.1)">
+    <strong style="color:#f5d66c">🎁 Offerwall Rewards</strong>
+    <button id="offerwallCloseButton" type="button" style="border:1px solid rgba(255,255,255,.15);background:#162235;color:#fff;border-radius:9px;padding:9px 13px;font-weight:700">CLOSE ✕</button>
+  </div>
+  <iframe id="offerwallFrame" title="Rapid Ads Offerwall" src="about:blank" allow="clipboard-write" style="width:100%;height:100%;border:0;background:#080d16"></iframe>
+</div>
+
 
   <main id="referralScreen" hidden>
 
@@ -2754,6 +2789,11 @@ if (dailyBonusButton && dailyBonusStatus) {
     html+=rowsTable("TBCAds Daily Bonus payouts",t.payouts,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Claims",value:x=>x.claim_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
     html+=rowsTable("Referral activity",[{...(r.statistics||{})}],Object.keys(r.statistics||{}).map(k=>({label:k.replaceAll("_"," "),value:x=>x[k]})));
     html+=rowsTable("Referral rewards",r.payouts,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Rewards",value:x=>x.reward_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
+    const ow=d.offerwall||{};
+    html+=rowsTable("Offerwall conversion ledger (separate from Monetag)",ow.conversions,[{label:"Provider status",value:x=>x.provider_status},{label:"Settlement status",value:x=>x.settlement_status},{label:"Conversions",value:x=>x.conversion_count},{label:"Reward value (USDT)",value:x=>money(x.reward_units)}]);
+    html+=rowsTable("Recent Offerwall conversions",ow.recent,[{label:"Transaction",value:x=>String(x.transaction_id||"").slice(0,14)+"…"},{label:"Telegram ID",value:x=>x.telegram_id},{label:"Points",value:x=>(Number(x.points_scaled||0)/10000).toFixed(4)},{label:"Reward (USDT)",value:x=>money(x.reward_units)},{label:"Status",value:x=>x.provider_status+" / "+x.settlement_status}]);
+    html+=`<p style="color:#f5d66c">${esc(ow.note||"Offerwall rewards remain pending until provider funds are received. No Offerwall payouts are enabled yet.")}</p>`;
+
     html+=rowsTable("Monetag revenue by month",m.monthly_revenue,[{label:"Month",value:x=>x.month},{label:"Currency",value:x=>x.currency},{label:"Impressions",value:x=>x.impressions},{label:"Revenue",value:x=>`${Number(x.revenue||0).toFixed(6)} ${x.currency}`}]);
     html+=rowsTable("Monthly combined payouts",f.monthly_payouts,[{label:"Month",value:x=>x.month},{label:"Currency",value:x=>x.currency},{label:"Transactions",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
     html+=rowsTable("Daily payout breakdown",f.daily_payouts,[{label:"Date",value:x=>x.day},{label:"Category",value:x=>x.category},{label:"Currency",value:x=>x.currency},{label:"Transactions",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
@@ -2782,6 +2822,98 @@ if (dailyBonusButton && dailyBonusStatus) {
     } catch(error) { status.textContent=error.message||"CSV import failed."; }
     finally { csvInput.value=""; }
   });
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  const button = document.getElementById("offerwallOpenButton");
+  const status = document.getElementById("offerwallStatus");
+  const historyBox = document.getElementById("offerwallHistory");
+  const modal = document.getElementById("offerwallModal");
+  const frame = document.getElementById("offerwallFrame");
+  const close = document.getElementById("offerwallCloseButton");
+  if (!button || !status || !historyBox || !modal || !frame || !close) return;
+
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const apiPost = async path => {
+    const response = await fetch(API_BASE + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData: tg.initData, installation_id: INSTALLATION_ID })
+    });
+    let result;
+    try { result = await response.json(); }
+    catch { throw new Error("The server returned an invalid response."); }
+    if (!response.ok || result.ok !== true) {
+      throw new Error(result.error || `Request failed (${response.status}).`);
+    }
+    return result;
+  };
+
+  async function loadHistory() {
+    if (!tg?.initData || !INSTALLATION_ID) return;
+    try {
+      const result = await apiPost("/offerwall-history");
+      const rows = Array.isArray(result.conversions) ? result.conversions : [];
+      if (!rows.length) {
+        historyBox.innerHTML = '<p style="color:#8c9bb0;font-size:11px;margin:0">No Offerwall conversions yet.</p>';
+        return;
+      }
+      historyBox.innerHTML = '<div style="border-top:1px solid rgba(255,255,255,.08);padding-top:10px"><strong style="font-size:12px">Recent Offerwall rewards</strong>' + rows.map(row => {
+        const points = Number(row.points_scaled || 0) / 10000;
+        const usdt = Number(row.reward_units || 0) / 100000000;
+        const reversed = row.provider_status === "REVERSED";
+        const label = reversed ? "REVERSED" : "PENDING PROVIDER FUNDS";
+        const color = reversed ? "#ff8a8a" : "#f5d66c";
+        return `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px"><span>${points.toLocaleString(undefined,{maximumFractionDigits:4})} Points<br><small style="color:${color}">${label}</small></span><strong style="white-space:nowrap">${usdt.toFixed(8)} USDT</strong></div>`;
+      }).join("") + '</div>';
+    } catch (error) {
+      historyBox.innerHTML = '<p style="color:#8c9bb0;font-size:11px;margin:0">Offerwall history will appear here when available.</p>';
+    }
+  }
+
+  button.addEventListener("click", async () => {
+    if (!insideTelegram || !tg?.initData) {
+      showToast("Please open Rapid Ads inside Telegram.");
+      return;
+    }
+    if (!emailRegisteredThisSession) {
+      showToast("Please register your FaucetPay email first.");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "SECURING YOUR OFFERWALL...";
+    status.textContent = "Verifying your Rapid Ads account and creating a signed offerwall link...";
+    try {
+      const result = await apiPost("/offerwall-link");
+      if (!/^https:\/\/offerwall\.gg\/wall\/[a-f0-9]{32}\?/.test(result.wall_url || "")) {
+        throw new Error("The server returned an invalid Offerwall link.");
+      }
+      frame.src = result.wall_url;
+      modal.hidden = false;
+      modal.style.display = "flex";
+      if (typeof tg.expand === "function") tg.expand();
+      status.textContent = "Offerwall opened. Completed rewards remain pending until provider funds are received.";
+      await loadHistory();
+    } catch (error) {
+      status.textContent = error.message || "Unable to open Offerwall. Please try again.";
+      showToast(status.textContent);
+    } finally {
+      button.disabled = false;
+      button.textContent = "🎁 OPEN OFFERWALL";
+    }
+  });
+
+  close.addEventListener("click", () => {
+    modal.style.display = "none";
+    modal.hidden = true;
+    frame.src = "about:blank";
+    loadHistory();
+  });
+
+  // History is fetched after the user opens/closes the offerwall, not on app startup.
 })();
 </script>
 
