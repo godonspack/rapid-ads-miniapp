@@ -1007,6 +1007,25 @@ main[hidden] {
       <button class="secondary-button" id="marketRefreshButton" type="button">↻ REFRESH MARKETPLACE</button>
       <div id="marketRefreshStatus" class="form-status" role="status" aria-live="polite"></div>
     </section>
+    <section id="marketAdminEntry" class="history-card" style="margin-top:16px" hidden>
+      <div class="network-top"><div class="network-icon">🛡️</div><div class="network-info"><h3>Marketplace administration</h3><p>Restricted administrator controls</p></div><div class="badge">ADMIN</div></div>
+      <button class="main-button" id="marketAdminOpenButton" type="button">OPEN ADMIN MARKETPLACE PANEL</button>
+    </section>
+    <section id="marketAdminPanel" class="history-card" style="margin-top:16px" hidden>
+      <button class="secondary-button" id="marketAdminBackButton" type="button" style="width:100%;margin-bottom:12px">← BACK TO ADVERTISER MARKETPLACE</button>
+      <h2 style="margin:4px 0 8px">🛡️ Admin Marketplace Panel</h2>
+      <p class="email-description">Review pending campaign submissions. Rejecting a pending campaign releases its reserved advertiser funds automatically through the existing backend.</p>
+      <label class="email-description" for="marketAdminStatusFilter">Campaign status</label>
+      <select class="email-input" id="marketAdminStatusFilter"><option value="PENDING_REVIEW">Pending review</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="REJECTED">Rejected</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="DRAFT">Drafts</option><option value="ALL">All campaigns</option></select>
+      <button class="secondary-button" id="marketAdminRefreshButton" type="button" style="width:100%;margin:8px 0">↻ REFRESH CAMPAIGNS</button>
+      <div id="marketAdminStatus" class="form-status" role="status" aria-live="polite">Verifying administrator access...</div>
+      <div id="marketAdminCampaignList"></div>
+      <section style="margin-top:18px;padding:12px;border:1px solid rgba(255,255,255,.10);border-radius:12px">
+        <h3 style="margin-top:0">Marketplace pricing settings</h3>
+        <p class="email-description">The current policy is fixed at 50% platform commission and 50% user reward share. Apply the existing setting to record an administrator audit entry.</p>
+        <button class="secondary-button" id="marketAdminConfirmSettings" type="button" style="width:100%">CONFIRM 50% / 50% PRICING</button>
+      </section>
+    </section>
     <section class="email-card" style="margin-top:16px">
       <div class="network-top"><div class="network-icon">📝</div><div class="network-info"><h3>Create a campaign</h3><p>Campaigns are reviewed before publication</p></div><div class="badge">NEW CAMPAIGN</div></div>
       <form id="marketCampaignForm">
@@ -3396,6 +3415,57 @@ function resetMarketplaceCampaignForm() {
   document.getElementById("marketCancelEditButton").hidden = true;
   document.getElementById("marketCampaignStatus").textContent = "Complete the form to create a campaign draft.";
 }
+
+
+/* MARKETPLACE ADMIN UI — uses the existing Worker authorization and device binding. */
+const marketAdminEntry = document.getElementById("marketAdminEntry");
+const marketAdminPanel = document.getElementById("marketAdminPanel");
+const marketAdminStatus = document.getElementById("marketAdminStatus");
+const marketAdminList = document.getElementById("marketAdminCampaignList");
+let marketAdminAuthorized = false;
+async function marketplaceAdminPost(path, payload={}) {
+  if (!tg?.initData || !INSTALLATION_ID) throw new Error("Open Rapid Ads inside Telegram on your registered administrator device.");
+  const response = await rapidAdsFetch(API_BASE + path, {method:"POST",body:JSON.stringify({...payload,initData:tg.initData,installation_id:INSTALLATION_ID})});
+  const data = await readResponse(response);
+  if (!response.ok || data.ok !== true) { const error = new Error(data.error || `Administrator request failed (${response.status}).`); error.status=response.status; throw error; }
+  return data;
+}
+function renderMarketAdminCampaigns(rows) {
+  if (!rows.length) { marketAdminList.innerHTML='<p class="email-description">No campaigns found for this status.</p>'; return; }
+  marketAdminList.innerHTML=rows.map(c=>{
+    const pending=String(c.status)==="PENDING_REVIEW";
+    const details=`<div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions).toLocaleString()} completions · ${marketEscape(marketUsd(c.budget_units))} · ${marketEscape(c.status)}</div>`;
+    return `<article style="padding:13px 0;border-bottom:1px solid rgba(255,255,255,.10)"><strong>${marketEscape(c.title)}</strong>${details}<p class="email-description" style="white-space:pre-wrap">${marketEscape(c.description)}</p><div class="email-description">Advertiser Telegram ID: ${marketEscape(c.advertiser_telegram_id)}<br>Campaign ID: ${marketEscape(c.id)}<br>Destination: <a href="${marketEscape(c.telegram_url)}" target="_blank" rel="noopener noreferrer" style="color:#21e6a1">${marketEscape(c.telegram_url)}</a>${Number(c.duration_seconds)>0?`<br>Duration: ${Number(c.duration_seconds)} seconds`:''}${c.review_note?`<br>Review note: ${marketEscape(c.review_note)}`:''}</div>${pending?`<textarea class="email-input" rows="2" maxlength="500" placeholder="Optional review note" data-admin-note="${marketEscape(c.id)}"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="main-button" type="button" data-admin-action="APPROVE" data-admin-id="${marketEscape(c.id)}">APPROVE</button><button class="secondary-button" type="button" data-admin-action="REJECT" data-admin-id="${marketEscape(c.id)}">REJECT & RELEASE FUNDS</button></div>`:''}</article>`;
+  }).join("");
+}
+async function loadMarketAdminCampaigns() {
+  marketAdminStatus.textContent="Loading campaigns...";
+  try { const data=await marketplaceAdminPost("/admin/marketplace-campaigns",{status:document.getElementById("marketAdminStatusFilter").value}); renderMarketAdminCampaigns(data.campaigns||[]); marketAdminStatus.textContent=`Loaded ${(data.campaigns||[]).length} campaign(s).`; marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
+  catch(error) { marketAdminStatus.textContent=error.message; marketAdminList.innerHTML=""; if(error.status===401||error.status===403){marketAdminAuthorized=false;marketAdminEntry.hidden=true;marketAdminPanel.hidden=true;} }
+}
+async function probeMarketAdminAccess() {
+  try { await marketplaceAdminPost("/admin/marketplace-campaigns",{status:"PENDING_REVIEW"}); marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
+  catch(error) { marketAdminAuthorized=false; marketAdminEntry.hidden=true; marketAdminPanel.hidden=true; }
+}
+document.getElementById("marketAdminOpenButton")?.addEventListener("click",async()=>{ if(!marketAdminAuthorized) return; marketAdminPanel.hidden=false; marketAdminEntry.hidden=true; await loadMarketAdminCampaigns(); marketAdminPanel.scrollIntoView({behavior:"smooth",block:"start"}); });
+document.getElementById("marketAdminBackButton")?.addEventListener("click",()=>{marketAdminPanel.hidden=true;marketAdminEntry.hidden=false;});
+document.getElementById("marketAdminRefreshButton")?.addEventListener("click",loadMarketAdminCampaigns);
+document.getElementById("marketAdminStatusFilter")?.addEventListener("change",loadMarketAdminCampaigns);
+marketAdminList?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-admin-action]"); if(!button||button.disabled)return;
+  const action=button.dataset.adminAction,id=button.dataset.adminId;
+  const note=marketAdminList.querySelector(`[data-admin-note="${CSS.escape(id)}"]`)?.value.trim()||"";
+  if(action==="REJECT"&&!window.confirm("Reject this campaign and release its reserved advertiser funds?"))return;
+  button.disabled=true; marketAdminStatus.textContent=`${action==="APPROVE"?"Approving":"Rejecting"} campaign...`;
+  try { await marketplaceAdminPost("/admin/marketplace-campaign-review",{campaign_id:id,action,note}); marketAdminStatus.textContent=action==="APPROVE"?"Campaign approved and activated.":"Campaign rejected; reserved funds released."; await loadMarketAdminCampaigns(); await loadMarketplaceDashboard(); }
+  catch(error){marketAdminStatus.textContent=error.message;button.disabled=false;}
+});
+document.getElementById("marketAdminConfirmSettings")?.addEventListener("click",async event=>{
+  const button=event.currentTarget; if(!window.confirm("Confirm the existing fixed 50% platform / 50% user reward split and write an admin audit entry?"))return;
+  button.disabled=true; try {const data=await marketplaceAdminPost("/admin/marketplace-settings",{commission_bps:5000});marketAdminStatus.textContent=`Pricing confirmed: ${data.platform_share_percent}% platform / ${data.user_reward_share_percent}% user reward.`;}catch(error){marketAdminStatus.textContent=error.message;}finally{button.disabled=false;}
+});
+// Access is disclosed only after the existing Worker validates Telegram admin ID and device binding.
+probeMarketAdminAccess();
 </script>
 </body>
   </html>
