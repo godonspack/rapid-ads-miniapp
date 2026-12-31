@@ -526,6 +526,10 @@ main[hidden] {
   .earning-card-grid .network-card--litebits .network-details{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+
+.market-edit-button{width:auto;min-width:112px;padding:9px 13px;margin-top:9px;border:0;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#211300;font-weight:800;cursor:pointer}
+.market-edit-button:disabled{background:#394354;color:#9aa6b5;cursor:not-allowed}
+.market-campaign-row{padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}
 </style>
 </head>
 
@@ -612,6 +616,10 @@ main[hidden] {
     type="button"
   >
     🤝 REFERRALS
+  </button>
+
+  <button class="nav-button" id="marketplaceNavButton" type="button" style="background:linear-gradient(135deg,#087f5b,#21a179);color:#fff">
+    📣 MARKETPLACE
   </button>
   </nav>
 
@@ -953,6 +961,75 @@ main[hidden] {
   <div class="footer">Rapid Ads • Earn responsibly</div>
 </main>
 
+  <main id="marketplaceScreen" hidden>
+    <button class="secondary-button" id="marketplaceBackButton" type="button" style="margin:16px 0;width:100%">← BACK TO RAPID ADS</button>
+    <section class="hero">
+      <div class="hero-label">Rapid Ads Advertising Marketplace</div>
+      <h1>Promote on Telegram 🚀</h1>
+      <p>Create campaigns for Telegram bots, Mini Apps, channels and groups.</p>
+    </section>
+    <section class="history-card" style="margin-bottom:16px">
+      <h3>Simple campaign pricing</h3>
+      <div class="network-details">
+        <div class="detail">Cost per completion<strong>$0.002 USDT</strong></div>
+        <div class="detail">Minimum completions<strong>100</strong></div>
+        <div class="detail">Minimum budget<strong>$0.20 USDT</strong></div>
+      </div>
+      <p class="email-description">Campaign budget = completions × 0.002 USDT. BOT and MINI_APP campaigns also add 0.01 USDT for each task-duration second above 30 seconds (once per campaign).</p>
+    </section>
+    <section class="email-card">
+      <div class="network-top"><div class="network-icon">🏢</div><div class="network-info"><h3>Advertiser account</h3><p>Register or refresh your marketplace account</p></div><div class="badge">ADVERTISER</div></div>
+      <input class="email-input" id="marketBusinessName" maxlength="100" placeholder="Business or advertiser name (optional)">
+      <button class="main-button" id="marketRegisterButton" type="button">OPEN ADVERTISER ACCOUNT</button>
+      <div id="marketAccountStatus" class="form-status" role="status">Register to view your advertiser dashboard.</div>
+    </section>
+    <section class="history-card" style="margin-top:16px">
+      <h3>Advertiser wallet & campaigns</h3>
+      <div id="marketWalletSummary" class="email-description">Open your advertiser account to load your dashboard.</div>
+      <section class="email-card" style="margin:12px 0;padding:14px">
+        <h3>💳 Add funds with FaucetPay</h3>
+        <p class="email-description">USDT only · Minimum deposit: 1 USDT. Payments are credited after server-side verification.</p>
+        <label class="email-description" for="marketDepositAmount">Deposit amount (USDT)</label>
+        <input class="email-input" id="marketDepositAmount" type="number" min="1" step="0.00000001" value="1.00000000" inputmode="decimal">
+        <div class="market-deposit-warning" role="note" aria-label="Important deposit payment warning" style="margin:12px 0;padding:12px;border:1px solid #d99a36;border-radius:10px;background:rgba(217,154,54,.10)">
+          <strong>⚠️ IMPORTANT PAYMENT WARNING</strong>
+          <p class="email-description">Please send the exact deposit amount displayed at checkout. Sending less than the required amount may result in permanent loss of your cryptocurrency. Rapid Ads does not guarantee refunds or automatic recovery of underpaid deposits.</p>
+          <label class="email-description" style="display:flex;gap:9px;align-items:flex-start;margin-top:10px;cursor:pointer">
+            <input id="marketDepositWarningAccepted" type="checkbox" style="margin-top:3px;flex:0 0 auto">
+            <span>I understand and accept that paying less than the required amount may result in permanent loss of my cryptocurrency.</span>
+          </label>
+        </div>
+        <button class="main-button" id="marketDepositButton" type="button" disabled>DEPOSITS COMING SOON</button>
+        <div id="marketDepositStatus" class="form-status" role="status">Deposits will become available after the production Marketplace payment backend is deployed and verified.</div>
+        <div id="marketDepositHistory"></div>
+      </section>
+      <div id="marketCampaignList"></div>
+      <button class="secondary-button" id="marketRefreshButton" type="button">↻ REFRESH MARKETPLACE</button>
+      <div id="marketRefreshStatus" class="form-status" role="status" aria-live="polite"></div>
+    </section>
+    <section class="email-card" style="margin-top:16px">
+      <div class="network-top"><div class="network-icon">📝</div><div class="network-info"><h3>Create a campaign</h3><p>Campaigns are reviewed before publication</p></div><div class="badge">NEW CAMPAIGN</div></div>
+      <form id="marketCampaignForm">
+        <label class="email-description" for="marketType">Campaign category</label>
+        <select class="email-input" id="marketType" required><option value="BOT">Telegram Bot</option><option value="MINI_APP">Telegram Mini App</option><option value="CHANNEL">Telegram Channel</option><option value="GROUP">Telegram Group</option></select>
+        <input class="email-input" id="marketTitle" maxlength="100" placeholder="Campaign title" required>
+        <textarea class="email-input" id="marketDescription" maxlength="2000" rows="4" placeholder="Task instructions and campaign description" required></textarea>
+        <input class="email-input" id="marketTelegramUrl" type="url" placeholder="https://t.me/your_bot_or_channel" required>
+        <div id="marketDurationWrap"><label class="email-description" for="marketDuration">Required task time (30–300 seconds)</label><input class="email-input" id="marketDuration" type="number" min="30" max="300" value="30"><p class="email-description">For BOT and MINI_APP campaigns, each second above 30 seconds adds 0.01 USDT to the total campaign budget.</p></div>
+        <label class="email-description" for="marketCompletions">Number of completions (minimum 100)</label>
+        <input class="email-input" id="marketCompletions" type="number" min="100" max="100000" step="1" value="100" required>
+        <div class="network-details"><div class="detail">Estimated campaign budget<strong id="marketBudget">0.20000000 USDT</strong></div><div class="detail">Your task reward<strong>0.001 USDT / completion</strong></div></div>
+        <div id="marketDisclosureWrap" style="padding:12px;background:#101a2b;border-radius:12px;margin:14px 0">
+          <strong>Important: automated verification limitation</strong>
+          <p class="email-description">Rapid Ads cannot independently verify whether users genuinely interact with external Telegram bots or Mini Apps. These campaigns use a time-based completion system. Users are required to open your Telegram link and spend the specified amount of time on the task before becoming eligible for their reward. Rapid Ads measures elapsed task time but cannot guarantee that users performed the requested actions or actively engaged with your bot or Mini App. By proceeding, you acknowledge and accept this verification limitation.</p>
+          <label style="display:flex;gap:9px;align-items:flex-start;font-size:12px"><input id="marketDisclosureAccepted" type="checkbox" style="margin-top:3px"> I understand and accept this verification limitation.</label>
+        </div>
+        <button class="main-button" id="marketCreateButton" type="submit">CREATE CAMPAIGN DRAFT</button>
+        <button class="secondary-button" id="marketCancelEditButton" type="button" hidden>✕ CANCEL EDITING</button>
+      </form>
+      <div id="marketCampaignStatus" class="form-status" role="status">Complete the form to create a campaign draft.</div>
+    </section>
+  </main>
 
 <!-- OFFERWALL FULL-SCREEN VIEW -->
 <div id="offerwallModal" hidden style="position:fixed;inset:0;z-index:99999;background:#080d16;display:none;flex-direction:column">
@@ -1364,20 +1441,27 @@ const referralNavButton =
 
 const referralScreen =
   document.getElementById("referralScreen");
+const marketplaceScreen =
+  document.getElementById("marketplaceScreen");
+const marketplaceNavButton =
+  document.getElementById("marketplaceNavButton");
 
 function showAppSection(section) {
   const showingEarn = section === "earn";
+  const showingReferrals = section === "referrals";
+  const showingMarketplace = section === "marketplace";
 
   earnHero.hidden = !showingEarn;
   earnScreen.hidden = !showingEarn;
-  referralScreen.hidden = showingEarn;
+  referralScreen.hidden = !showingReferrals;
+  marketplaceScreen.hidden = !showingMarketplace;
 
   earnNavButton.classList.toggle("active", showingEarn);
-  referralNavButton.classList.toggle("active", !showingEarn);
+  referralNavButton.classList.toggle("active", showingReferrals);
+  marketplaceNavButton.classList.toggle("active", showingMarketplace);
 
-  if (!showingEarn) {
-    loadReferralDashboard();
-  }
+  if (showingReferrals) loadReferralDashboard();
+  if (showingMarketplace) loadMarketplaceDashboard();
 }
 
 earnNavButton.addEventListener("click", function() {
@@ -1386,6 +1470,10 @@ earnNavButton.addEventListener("click", function() {
 
 referralNavButton.addEventListener("click", function() {
   showAppSection("referrals");
+});
+
+marketplaceNavButton.addEventListener("click", function() {
+  showAppSection("marketplace");
 });
 
 let monetagBusy = false;
@@ -3136,7 +3224,178 @@ if (dailyBonusButton && dailyBonusStatus) {
   window.addEventListener("focus", loadHistory);
   loadHistory();
 })();
-</script>
 
+
+/* TELEGRAM ADVERTISING MARKETPLACE — advertiser-facing Phase 1 UI */
+// Production Marketplace API; deploy the matching Marketplace routes before enabling this UI.
+const MARKETPLACE_API = "https://api.rapidads.name.ng/marketplace";
+const marketNavButton = document.getElementById("marketplaceNavButton");
+const marketType = document.getElementById("marketType");
+const marketDurationWrap = document.getElementById("marketDurationWrap");
+const marketDisclosureWrap = document.getElementById("marketDisclosureWrap");
+const marketCompletions = document.getElementById("marketCompletions");
+const marketBudget = document.getElementById("marketBudget");
+let marketplaceAdvertiserReady = false;
+let marketplaceEditingCampaignId = null;
+function marketUsd(units) { return (Number(units || 0) / 100000000).toFixed(8) + " USDT"; }
+function marketEscape(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch])); }
+async function marketplacePost(path, payload={}) {
+  if (!tg?.initData) throw new Error("Open Rapid Ads inside Telegram to use the marketplace.");
+  const response = await rapidAdsFetch(MARKETPLACE_API + path, {method:"POST",body:JSON.stringify({...payload,initData:tg.initData})});
+  const data = await readResponse(response);
+  if (!response.ok || data.ok === false) { const error = new Error(data.error || "Marketplace request failed."); error.status = response.status; throw error; }
+  return data;
+}
+function updateMarketPricing() {
+  const count = Math.max(0, Number(marketCompletions.value || 0));
+  const timed = marketType.value === "BOT" || marketType.value === "MINI_APP";
+  const duration = timed ? Math.min(300, Math.max(30, Number(document.getElementById("marketDuration").value || 30))) : 30;
+  const surcharge = timed ? (duration - 30) * 0.01 : 0;
+  marketBudget.textContent = (count * 0.002 + surcharge).toFixed(8) + " USDT";
+}
+function updateMarketType() {
+  const timed = marketType.value === "BOT" || marketType.value === "MINI_APP";
+  marketDurationWrap.hidden = !timed;
+  marketDisclosureWrap.hidden = !timed;
+}
+function renderMarketplaceDashboard(data) {
+  const wallet = data.wallet || {};
+  const depositButton = document.getElementById("marketDepositButton");
+  if (depositButton) { depositButton.disabled = true; depositButton.textContent = "DEPOSITS COMING SOON"; }
+  const history = document.getElementById("marketDepositHistory");
+  if (history) { const rows = data.deposits || []; history.innerHTML = rows.length ? `<h4>Recent deposits</h4>` + rows.map(d => `<div class="email-description">${marketEscape(marketUsd(d.amount_units))} · <b>${marketEscape(d.status)}</b> · ${new Date(Number(d.created_at)*1000).toLocaleString()}</div>`).join("") : `<p class="email-description">No deposits yet.</p>`; }
+  document.getElementById("marketWalletSummary").innerHTML = `<div class="network-details"><div class="detail">Available balance<strong>${marketUsd(wallet.available_units)}</strong></div><div class="detail">Reserved balance<strong>${marketUsd(wallet.reserved_units)}</strong></div></div>`;
+  const list = document.getElementById("marketCampaignList");
+  const campaigns = data.campaigns || [];
+  list.innerHTML = campaigns.length ? campaigns.map(c => `<div class="market-campaign-row"><strong>${marketEscape(c.title)}</strong><div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions)} completions · ${marketUsd(c.budget_units)} · <b>${marketEscape(c.status)}</b></div>${c.review_note ? `<div class="email-description">Review note: ${marketEscape(c.review_note)}</div>` : ""}${c.status === "DRAFT" ? `<button type="button" class="market-edit-button" data-market-edit="${marketEscape(c.id)}">✎ EDIT DRAFT</button>` : `<div class="email-description">Editing is available only while a campaign is a draft.</div>`}</div>`).join("") : `<p class="email-description">No campaigns yet.</p>`;
+}
+async function loadMarketplaceDashboard() {
+  const status = document.getElementById("marketAccountStatus");
+  try {
+    const data = await marketplacePost("/dashboard");
+    if (!data.registered) {
+      marketplaceAdvertiserReady = false;
+      status.textContent = "No advertiser account yet. Register above to get started.";
+      return false;
+    }
+    marketplaceAdvertiserReady = true;
+    status.textContent = `Advertiser account: ${data.advertiser.business_name || "Registered"} · ${data.advertiser.status}`;
+    renderMarketplaceDashboard(data);
+    return true;
+  } catch (error) {
+    status.textContent = error.message || "Unable to refresh Marketplace dashboard.";
+    return false;
+  }
+}
+marketNavButton?.addEventListener("click", () => showAppSection("marketplace"));
+document.getElementById("marketplaceBackButton")?.addEventListener("click", () => showAppSection("earn"));
+marketType?.addEventListener("change", () => { updateMarketType(); updateMarketPricing(); });
+marketCompletions?.addEventListener("input", updateMarketPricing);
+document.getElementById("marketDuration")?.addEventListener("input", updateMarketPricing);
+updateMarketType(); updateMarketPricing();
+document.getElementById("marketRegisterButton")?.addEventListener("click", async () => {
+  const button = document.getElementById("marketRegisterButton"), status = document.getElementById("marketAccountStatus");
+  button.disabled = true; status.textContent = "Opening advertiser account...";
+  try {
+    const data = await marketplacePost("/advertiser", {business_name:document.getElementById("marketBusinessName").value.trim()});
+    marketplaceAdvertiserReady = true;
+    status.textContent = `Advertiser account ready · ${data.advertiser.status}. Available balance: ${marketUsd(data.wallet?.available_units)}.`;
+    await loadMarketplaceDashboard();
+  } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+document.getElementById("marketCampaignForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("marketCreateButton"), status = document.getElementById("marketCampaignStatus");
+  if (!marketplaceAdvertiserReady) { status.textContent = "Please open your advertiser account first."; return; }
+  button.disabled = true; status.textContent = "Creating campaign draft...";
+  const type = marketType.value;
+  const payload = {campaign_type:type,title:document.getElementById("marketTitle").value.trim(),description:document.getElementById("marketDescription").value.trim(),telegram_url:document.getElementById("marketTelegramUrl").value.trim(),max_completions:Number(marketCompletions.value),duration_seconds:Number(document.getElementById("marketDuration").value),disclosure_accepted:(type === "BOT" || type === "MINI_APP") && document.getElementById("marketDisclosureAccepted").checked};
+  try {
+    const editingId = marketplaceEditingCampaignId;
+    const data = editingId
+      ? await marketplacePost("/campaign-update", {...payload,campaign_id:editingId})
+      : await marketplacePost("/campaign-create", payload);
+    status.textContent = editingId
+      ? `Draft updated (${editingId}). It remains unpublished.`
+      : `Draft created (${data.campaign_id}). It is not published. Funding and review submission will be available once your wallet has sufficient verified funds.`;
+    resetMarketplaceCampaignForm(); await loadMarketplaceDashboard();
+  } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+document.getElementById("marketDepositWarningAccepted")?.addEventListener("change", event => {
+  const button = document.getElementById("marketDepositButton");
+  if (!button) return;
+  // The checkbox is required, but the independent production deposit gate stays closed.
+  button.disabled = true;
+  button.textContent = "DEPOSITS COMING SOON";
+});
+document.getElementById("marketDepositButton")?.addEventListener("click", async () => {
+  const button = document.getElementById("marketDepositButton"), status = document.getElementById("marketDepositStatus");
+  button.disabled = true; status.textContent = "Preparing secure FaucetPay checkout...";
+  try {
+    const amount = String(document.getElementById("marketDepositAmount").value || "").trim();
+    if (!/^[0-9]+(?:\.[0-9]{1,8})?$/.test(amount) || Number(amount) < 1) throw new Error("Minimum deposit is 1 USDT. Use up to 8 decimal places.");
+    const warningAccepted = document.getElementById("marketDepositWarningAccepted")?.checked === true;
+    if (!warningAccepted) throw new Error("Please read and accept the deposit payment warning before proceeding.");
+    const result = await marketplacePost("/deposit-create", {amount,deposit_warning_accepted:warningAccepted});
+    const form = document.createElement("form"); form.method = "POST"; form.action = result.checkout.action; form.style.display = "none";
+    Object.entries(result.checkout.fields).forEach(([name,value]) => { const input = document.createElement("input"); input.type = "hidden"; input.name = name; input.value = String(value); form.appendChild(input); });
+    document.body.appendChild(form); status.textContent = `Deposit ${result.deposit_id} created. Redirecting to FaucetPay...`; form.submit();
+  } catch(error) { status.textContent = error.message || "Unable to start deposit."; button.disabled = false; }
+});
+document.getElementById("marketRefreshButton")?.addEventListener("click", async event => {
+  const button = event.currentTarget;
+  const refreshStatus = document.getElementById("marketRefreshStatus");
+  if (button.disabled) return;
+  button.disabled = true;
+  button.textContent = "↻ REFRESHING...";
+  refreshStatus.textContent = "Fetching the latest wallet, deposits and campaign information...";
+  try {
+    const refreshed = await loadMarketplaceDashboard();
+    refreshStatus.textContent = refreshed
+      ? `Marketplace refreshed successfully · ${new Date().toLocaleTimeString()}`
+      : "Marketplace refresh could not be completed. Check the advertiser account status above and try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "↻ REFRESH MARKETPLACE";
+  }
+});
+document.getElementById("marketCampaignList")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-market-edit]");
+  if (!button) return;
+  button.disabled = true;
+  try {
+    const data = await marketplacePost("/dashboard");
+    const campaign = (data.campaigns || []).find(item => item.id === button.dataset.marketEdit);
+    if (!campaign || campaign.status !== "DRAFT") throw new Error("This campaign is no longer an editable draft. Refresh the dashboard.");
+    marketplaceEditingCampaignId = campaign.id;
+    marketType.value = campaign.campaign_type;
+    document.getElementById("marketTitle").value = campaign.title || "";
+    document.getElementById("marketDescription").value = campaign.description || "";
+    document.getElementById("marketTelegramUrl").value = campaign.telegram_url || "";
+    document.getElementById("marketDuration").value = campaign.duration_seconds || 30;
+    marketCompletions.value = campaign.max_completions;
+    document.getElementById("marketDisclosureAccepted").checked = Number(campaign.disclosure_accepted) === 1;
+    updateMarketType(); updateMarketPricing();
+    const saveButton = document.getElementById("marketCreateButton");
+    saveButton.textContent = "SAVE DRAFT CHANGES";
+    document.getElementById("marketCancelEditButton").hidden = false;
+    document.getElementById("marketCampaignStatus").textContent = `Editing draft ${campaign.id}. Save your changes when ready.`;
+    document.getElementById("marketCampaignForm").scrollIntoView({behavior:"smooth",block:"start"});
+  } catch (error) {
+    document.getElementById("marketCampaignStatus").textContent = error.message;
+  } finally { button.disabled = false; }
+});
+document.getElementById("marketCancelEditButton")?.addEventListener("click", () => resetMarketplaceCampaignForm());
+function resetMarketplaceCampaignForm() {
+  marketplaceEditingCampaignId = null;
+  const form = document.getElementById("marketCampaignForm");
+  form.reset(); updateMarketType(); updateMarketPricing();
+  document.getElementById("marketCreateButton").textContent = "CREATE CAMPAIGN DRAFT";
+  document.getElementById("marketCancelEditButton").hidden = true;
+  document.getElementById("marketCampaignStatus").textContent = "Complete the form to create a campaign draft.";
+}
+</script>
 </body>
   </html>
